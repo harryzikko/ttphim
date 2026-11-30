@@ -15,6 +15,7 @@ const partyService = require('./services/partyService');
 const metrics = require('./services/metricsService');
 const backups = require('./services/backupService');
 const sourceMonitor = require('./services/sourceMonitorService');
+const indexNowService = require('./services/indexNowService');
 const { notify } = require('./services/alertService');
 const app = express();
 app.disable('x-powered-by');
@@ -35,7 +36,7 @@ app.use(helmet({
       baseUri: ["'self'"],
       fontSrc: ["'self'", 'https:', 'data:'],
       formAction: ["'self'"],
-      frameAncestors: ["'self'"],
+      frameAncestors: ["'self'", 'https://web.telegram.org', 'https://*.telegram.org', 'https://telegram.org', 'tg:'],
       imgSrc: ["'self'", 'https:', 'data:', 'blob:'],
       mediaSrc: ["'self'", 'https:', 'data:', 'blob:'],
       connectSrc: ["'self'", 'https:', 'wss:', 'ws:'],
@@ -43,11 +44,13 @@ app.use(helmet({
       workerSrc: ["'self'", 'blob:'],
       childSrc: ["'self'", 'https:', 'blob:'],
       objectSrc: ["'none'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://static.cloudflareinsights.com'],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://static.cloudflareinsights.com', 'https://telegram.org'],
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", 'https:', "'unsafe-inline'"]
     }
   },
+  frameguard: false,
+  crossOriginOpenerPolicy: false,
   crossOriginEmbedderPolicy: false,
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   referrerPolicy: { policy: 'no-referrer-when-downgrade' },
@@ -169,6 +172,7 @@ async function start() {
   if (config.IS_PRODUCTION) await dbService.getRawDatabase();
   const stopBackups = backups.start();
   const stopSources = sourceMonitor.start();
+  indexNowService.startScheduler();
   const metricsTimer = setInterval(async () => {
     try {
       await metrics.flush();
@@ -186,7 +190,7 @@ async function start() {
   async function shutdown() {
     if (shuttingDown) return;
     shuttingDown = true;
-    clearInterval(metricsTimer); stopBackups(); stopSources();
+    clearInterval(metricsTimer); stopBackups(); stopSources(); indexNowService.stopScheduler();
     partyService.close();
     const deadline = setTimeout(() => {
       server.closeAllConnections();

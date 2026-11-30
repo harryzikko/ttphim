@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadDashboardStats();
       } else if (targetId === 'tab-social') {
         window.loadAdminSocialTab?.();
+        window.loadAdminGrowthTab?.();
       }
     });
   });
@@ -2091,6 +2092,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadSourcesTab();
     if (!document.getElementById('tab-social')?.classList.contains('hidden')) {
       window.loadAdminSocialTab?.();
+      window.loadAdminGrowthTab?.();
     }
   });
 

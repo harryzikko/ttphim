@@ -517,16 +517,25 @@ class NguonCService {
 
   async searchNguonC(keyword, { unlimited = false } = {}) {
     if (!keyword) return [];
-    const trimmed = String(keyword).trim().slice(0, 200);
+    let trimmed = String(keyword).trim().slice(0, 200);
     if (!trimmed) return [];
 
+    // Extract slug if URL passed
+    const urlMatch = trimmed.match(/\/phim\/([a-z0-9-]+)/i);
+    if (urlMatch) trimmed = urlMatch[1];
+
+    const cleanKw = trimmed.replace(/^nc-/i, '').replace(/[-_]+/g, ' ').trim();
+    const bareSlug = trimmed.replace(/^nc-/i, '').toLowerCase();
+
     try {
-      const searchRes = await this.fetchJson(`/films/search?keyword=${encodeURIComponent(trimmed)}&page=1`);
+      const searchTarget = cleanKw || trimmed;
+      const searchRes = await this.fetchJson(`/films/search?keyword=${encodeURIComponent(searchTarget)}&page=1`);
       if (searchRes && searchRes.status === 'success' && Array.isArray(searchRes.items)) {
         const mapped = searchRes.items.map(item => ({
-          id: item.slug,
+          id: item.slug.startsWith('nc-') ? item.slug : `nc-${item.slug}`,
           name: item.name,
-          slug: item.slug,
+          slug: item.slug.startsWith('nc-') ? item.slug : `nc-${item.slug}`,
+          original_slug: item.slug.replace(/^nc-/i, ''),
           origin_name: item.original_name || '',
           poster_url: item.poster_url || item.thumb_url || '',
           thumb_url: item.thumb_url || item.poster_url || '',
@@ -539,7 +548,9 @@ class NguonCService {
           source_name: 'NguonC API',
           source_badge: 'NguonC'
         }));
-        return unlimited ? mapped : mapped.slice(0, 15);
+        if (mapped.length > 0) {
+          return unlimited ? mapped : mapped.slice(0, 15);
+        }
       }
     } catch (e) {
       console.warn('[NguonC] Search API error:', e.message);
@@ -547,21 +558,24 @@ class NguonCService {
 
     // Fallback search in memory index
     const norm = searchText(trimmed);
-    if (!norm) return [];
+    const cleanNorm = searchText(cleanKw);
+    if (!norm && !cleanNorm) return [];
     const matches = [];
     for (const item of this.allMovies) {
       const vnameNorm = searchText(item.name);
       const enameNorm = searchText(item.original_name);
       const slugNorm = searchText(item.slug);
+      const bareItemSlug = item.slug ? item.slug.replace(/^nc-/i, '') : '';
       if (
-        (vnameNorm && vnameNorm.includes(norm)) ||
-        (enameNorm && enameNorm.includes(norm)) ||
-        (slugNorm && slugNorm.includes(norm))
+        (vnameNorm && (vnameNorm.includes(norm) || (cleanNorm && vnameNorm.includes(cleanNorm)))) ||
+        (enameNorm && (enameNorm.includes(norm) || (cleanNorm && enameNorm.includes(cleanNorm)))) ||
+        (slugNorm && (slugNorm.includes(norm) || (bareSlug && bareItemSlug === bareSlug)))
       ) {
         matches.push({
-          id: item.slug,
+          id: item.slug.startsWith('nc-') ? item.slug : `nc-${item.slug}`,
           name: item.name,
-          slug: item.slug,
+          slug: item.slug.startsWith('nc-') ? item.slug : `nc-${item.slug}`,
+          original_slug: bareItemSlug,
           origin_name: item.original_name || '',
           poster_url: item.poster_url || item.thumb_url || '',
           thumb_url: item.thumb_url || item.poster_url || '',

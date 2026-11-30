@@ -62,7 +62,8 @@ function createShortflixRouter({ service = shortflixService } = {}) {
 
   router.get(['/shortflix/playlist', '/shortflix/playlist.m3u8'], async (req, res) => {
     try {
-      const m3u8 = await service.fetchPlaylist(req.query.url);
+      const target = req.query.url || req.query.slug;
+      const m3u8 = await service.fetchPlaylist(target);
       res
         .set('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8')
         .set('Cache-Control', 'public, max-age=300')

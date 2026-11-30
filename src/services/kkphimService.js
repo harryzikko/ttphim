@@ -682,7 +682,9 @@ class KKPhimService {
     const pageNum = Math.max(1, Math.min(10000, parseInt(page, 10) || 1));
     const limitNum = Math.max(1, Math.min(60, parseInt(limit, 10) || 30));
     const filters = { type, category, country, year, format, sort };
-    const trimmed = String(keyword).trim().slice(0, 200);
+    let trimmed = String(keyword).trim().slice(0, 200);
+    const urlMatch = trimmed.match(/\/phim\/([a-z0-9-]+)/i);
+    if (urlMatch) trimmed = urlMatch[1];
     if (type === 'song-ngu') {
       const [vicdnRes, vpRes] = await Promise.all([
         vicdnService.getCatalog({ ...filters, page: 1, limit: 2000, keyword: trimmed }),
@@ -719,8 +721,15 @@ class KKPhimService {
     const active = value => value && value !== 'all';
     const matches = item => {
       const query = searchText(trimmed);
-      if (trimmed && !query) return false;
-      if (query && ![item.name, item.origin_name, item.original_name, item.slug].some(value => searchText(value).includes(query))) return false;
+      const cleanKw = searchText(trimmed.replace(/^(?:vp|nc|tv|movie)-/i, '').replace(/[-_]+/g, ' '));
+      if (trimmed && !query && !cleanKw) return false;
+      const targetFields = [item.name, item.origin_name, item.original_name, item.slug, item.original_slug];
+      const matchText = !trimmed || targetFields.some(value => {
+        if (!value) return false;
+        const fieldNorm = searchText(value);
+        return (query && fieldNorm.includes(query)) || (cleanKw && fieldNorm.includes(cleanKw));
+      });
+      if (!matchText) return false;
       if (!require('./catalogFormat')(item, format)) return false;
       const types = { 'phim-bo': 'series', 'phim-le': 'single', 'hoat-hinh': 'hoathinh', 'tv-shows': 'tvshows' };
       if (active(type) && (['chieu-rap', 'phim-chieu-rap'].includes(type) ? !item.chieurap : item.type !== type && item.type !== types[type])) return false;
@@ -783,15 +792,29 @@ class KKPhimService {
           if (trimmed && folded.toLowerCase() !== trimmed.toLowerCase()) await load(folded);
           if (trimmed && !combined.length) { await load('', true); limited = true; }
           if (trimmed) {
-            const [bilingual, vodphimItems] = await Promise.all([
+            const [bilingual, vodphimItems, nguoncItems] = await Promise.all([
               vicdnService.searchViCdn(trimmed, { unlimited: true }).catch(() => { failures++; return []; }),
               vodphimService && typeof vodphimService.searchVodphim === 'function'
                 ? vodphimService.searchVodphim(trimmed, { unlimited: true }).catch(() => [])
+                : Promise.resolve([]),
+              nguoncService && typeof nguoncService.searchNguonC === 'function'
+                ? nguoncService.searchNguonC(trimmed, { unlimited: true }).catch(() => [])
                 : Promise.resolve([])
             ]);
             if (vicdnService.searchSyncUnavailable) failures++;
             bilingual.forEach(merge);
             if (Array.isArray(vodphimItems)) vodphimItems.forEach(merge);
+            if (Array.isArray(nguoncItems)) nguoncItems.forEach(merge);
+          }
+          // Direct slug resolution fallback if nothing matched yet
+          if (combined.length === 0 && trimmed && /^(?:https?:\/\/|\/|vp-|nc-|tv-|movie-|[a-z0-9]+-[a-z0-9]+)/i.test(trimmed)) {
+            const potentialSlug = (trimmed.match(/\/phim\/([a-z0-9-]+)/i)?.[1] || trimmed).toLowerCase();
+            try {
+              const direct = await this.getMovieDetail(potentialSlug);
+              if (direct?.movie) {
+                merge(this.normalizeMovieItem(direct.movie));
+              }
+            } catch (_) {}
           }
           if ((!successes || failures) && !combined.length) throw new Error('Catalog provider unavailable');
           if (['year', 'released'].includes(sort)) combined.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));

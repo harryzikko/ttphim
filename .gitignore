@@ -68,4 +68,11 @@ public/downloads/*.dmg
 *.sql
 nginx_*.conf
 
+# Dynamic runtime data
+data/bot_accounts.json
+data/clipped_history.json
+data/youtube_pending.json
+public/clips/
+search_tokens.py
+
 scratch/

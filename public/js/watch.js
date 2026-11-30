@@ -44,6 +44,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     const index = activeServerIndex;
     const key = PlayerRecovery.sourceKey(engine, engine === 'hls' ? ep.link_m3u8 : ep.link_embed);
     failedSources.add(key);
+
+    // Auto-fallback: if another healthy candidate server is available, switch immediately without forcing user to confirm!
+    const candidates = typeof PlayerRecovery.candidates === 'function'
+      ? PlayerRecovery.candidates(movieData?.episodes, ep, index, failedSources)
+      : [];
+
+    if (candidates.length > 0) {
+      const nextOpt = candidates[0];
+      if (typeof showToast === 'function') {
+        showToast(`Nguồn phát gián đoạn. Đang tự chuyển sang ${nextOpt.label}...`, 'info');
+      }
+      activeServerIndex = nextOpt.serverIndex;
+      useEmbed = nextOpt.engine === 'embed';
+      renderServerPills(movieData.episodes);
+      renderEpisodeDrawer(movieData.episodes[activeServerIndex].server_data);
+      loadEpisode(nextOpt.episode, nextOpt.engine === 'hls' ? Math.max(0, Number(time) || 0) : 0);
+      return;
+    }
+
     recoveryPrompt = PlayerRecovery.offer({
       container: viewport.firstElementChild || viewport, servers: movieData.episodes, episode: ep, serverIndex: index,
       time, failed: failedSources, message,

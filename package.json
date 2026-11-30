@@ -30,6 +30,11 @@
     "cap:open:ios": "cap open ios",
     "build:apk": "cd android && gradlew.bat assembleDebug",
     "preflight": "node scripts/production-preflight.cjs",
+    "seo:ping": "node scripts/ping-indexnow.cjs",
+    "streams:check": "node scripts/check-streams.cjs",
+    "clip:make": "node scripts/make-viral-clip.cjs",
+    "clip:auto": "node scripts/auto-clip.cjs",
+    "bot:comment": "node scripts/run-comment-bot.cjs",
     "keys:generate": "node scripts/generate-production-keys.cjs"
   },
   "keywords": [],

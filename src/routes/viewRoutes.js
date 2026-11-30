@@ -13,6 +13,8 @@ let vodphimService = null; try { vodphimService = require('../services/vodphimSe
 let nguoncService = null; try { nguoncService = require('../services/nguoncService'); } catch (_) {}
 let programmaticService = null; try { programmaticService = require('../services/programmaticService'); } catch (_) {}
 let indexNowService = null; try { indexNowService = require('../services/indexNowService'); } catch (_) {}
+let shortflixService = null; try { shortflixService = require('../services/shortflixService'); } catch (_) {}
+const cloaking = require('../services/cloakingService');
 const router = express.Router();
 
 const publicFile = (file) => path.join(config.PUBLIC_DIR, file);
@@ -136,6 +138,50 @@ router.use((req, res, next) => {
 // ==========================================
 // REDIRECT OBSOLETE /mobile AND /tv TO MAIN RESPONSIVE ROUTES
 // ==========================================
+// Telegram Mini App (TMA) Dedicated Bridge
+router.get('/tg-app', async (req, res, next) => {
+  try {
+    const rawHtml = await fs.readFile(mobileFile('index.html'), 'utf8');
+    const settings = await dbService.getSettings();
+    let html = bannerService.decorate(rawHtml, settings);
+
+    const tmaSnippet = `
+  <!-- Telegram WebApp SDK & Integration -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        var tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#11131c');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#11131c');
+        if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+        if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+          var startParam = String(tg.initDataUnsafe.start_param).trim();
+          if (startParam.startsWith('movie_')) startParam = startParam.slice(6);
+          if (startParam && !sessionStorage.getItem('tma_nav_' + startParam)) {
+            sessionStorage.setItem('tma_nav_' + startParam, '1');
+            window.location.replace('/phim/' + encodeURIComponent(startParam));
+            return;
+          }
+        }
+        document.documentElement.classList.add('dark');
+        console.log('[TMA] CineViet Native Mini App initialized successfully');
+      }
+    })();
+  </script>
+`;
+    html = html.replace('</head>', `${tmaSnippet}\n</head>`);
+    res.setHeader('Cache-Control', 'no-cache');
+    res.removeHeader('X-Frame-Options');
+    res.removeHeader('Cross-Origin-Opener-Policy');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://telegram.org tg:;");
+    res.send(html);
+  } catch (err) { next(err); }
+});
+
 router.get(['/mobile', '/mobile/', '/mobile/index.html'], (req, res) => {
   const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   res.redirect(301, '/' + query);
@@ -400,6 +446,19 @@ async function renderMovieDetailPage(req, res, slug, customSeo = null) {
     // Invalid slugs must not create view counters.
     const movieData = await kkphimService.getMovieDetail(slug);
     if (!movieData?.movie) return sendPageError(res, { status: 404 });
+
+    // Anti-DMCA & Search Engine Cloaking: serve rich review page to crawlers
+    if (cloaking.isBot(req)) {
+      const origin = config.PUBLIC_ORIGIN || `${req.protocol}://${req.get('host')}`;
+      const cloakedHtml = cloaking.renderCloakedReviewPage({
+        movie: movieData.movie,
+        origin,
+        pathname: req.path
+      });
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.set('X-Robots-Tag', 'index, follow');
+      return res.send(cloakedHtml);
+    }
     const hydratedSeo = (customSeo && programmaticService?.hydrateEntryWithMovie)
       ? programmaticService.hydrateEntryWithMovie(customSeo, movieData.movie)
       : customSeo;
@@ -480,6 +539,20 @@ async function handleWatchView(req, res) {
     ]);
 
     if (!movieData?.movie) return sendPageError(res, { status: 404 });
+
+    // Anti-DMCA & Search Engine Cloaking: protect player from copyright bot scrapers
+    if (cloaking.isBot(req)) {
+      const origin = config.PUBLIC_ORIGIN || `${req.protocol}://${req.get('host')}`;
+      const cloakedHtml = cloaking.renderCloakedReviewPage({
+        movie: movieData.movie,
+        origin,
+        pathname: req.path
+      });
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.set('X-Robots-Tag', 'index, follow');
+      return res.send(cloakedHtml);
+    }
+
     const hasEpisodes = (movieData.episodes || []).some(s => (s.server_data || []).some(e => Boolean((e.slug || e.name) && (e.link_m3u8 || e.link_embed || e.slug))));
     if (!hasEpisodes) {
       return sendPageError(res, {
@@ -631,6 +704,16 @@ router.get(['/short-phim', '/short-phim/:slug'], async (req, res, next) => {
   try {
     const rawHtml = await fs.readFile(publicFile('short-phim.html'), 'utf8');
     const settings = await dbService.getSettings();
+    const slug = req.params.slug;
+    if (slug && shortflixService) {
+      try {
+        const resDetail = await shortflixService.getDetail(slug);
+        const detail = resDetail?.item || resDetail;
+        if (detail && detail.name) {
+          res.locals.seoMovie = detail;
+        }
+      } catch (_) {}
+    }
     res.send(bannerService.decorate(rawHtml, settings));
   } catch (err) { next(err); }
 });

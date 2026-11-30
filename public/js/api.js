@@ -35,6 +35,14 @@ const API = {
       const stored = localStorage.getItem('TTPhim_api_base');
       if (stored) return stored.replace(/\/$/, '');
     } catch(e) {}
+    if (typeof window !== 'undefined' && (
+      window.Capacitor ||
+      window.location?.protocol === 'capacitor:' ||
+      window.location?.protocol === 'file:' ||
+      (window.location?.hostname === 'localhost' && !window.location?.port)
+    )) {
+      return 'https://cineviet.live';
+    }
     return '';
   },
 
@@ -518,6 +526,62 @@ const API = {
       method: 'POST',
       body: JSON.stringify(data)
     });
+  },
+
+  // Growth & Bot Farm & AutoClip Studio
+  async getAdminGrowthStats() {
+    const res = await this.request('/api/admin/growth/stats');
+    if (!res?.status) throw new Error(res?.message || 'Lỗi tải dữ liệu tăng trưởng');
+    return res.data;
+  },
+
+  async addAdminGrowthBotAccount(data) {
+    const res = await this.request('/api/admin/growth/bot/accounts', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    if (!res?.status) throw new Error(res?.message || 'Lỗi thêm tài khoản bot');
+    return res;
+  },
+
+  async deleteAdminGrowthBotAccount(id) {
+    const res = await this.request(`/api/admin/growth/bot/accounts/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    });
+    if (!res?.status) throw new Error(res?.message || 'Lỗi xóa tài khoản bot');
+    return res;
+  },
+
+  async toggleAdminGrowthBotAccount(id) {
+    const res = await this.request(`/api/admin/growth/bot/toggle/${encodeURIComponent(id)}`, {
+      method: 'POST'
+    });
+    if (!res?.status) throw new Error(res?.message || 'Lỗi đổi trạng thái bot');
+    return res;
+  },
+
+  async generateAdminGrowthSeed(data) {
+    const res = await this.request('/api/admin/growth/bot/seed', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    if (!res?.status) throw new Error(res?.message || 'Lỗi tạo mẫu bình luận');
+    return res;
+  },
+
+  async getAdminGrowthAutoMovies(limit = 20) {
+    const res = await this.request(`/api/admin/growth/movies/auto-candidates?limit=${limit}`);
+    if (!res?.status) throw new Error(res?.message || 'Lỗi tải danh sách phim tự động');
+    return res.data;
+  },
+
+  async generateAdminGrowthAutoBatch(data = {}) {
+    const res = await this.request('/api/admin/growth/bot/seed/auto-batch', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    if (!res?.status) throw new Error(res?.message || 'Lỗi tự động sinh bình luận hàng loạt');
+    return res.data;
   },
   async _socialRequest(endpoint, options = {}) {
     const res = await this.request(endpoint, options);

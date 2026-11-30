@@ -14,6 +14,7 @@
   <script defer src="/js/admin-banners.js?v=1.2.0"></script>
   <script defer src="/js/admin-sources.js?v=1.1.0"></script>
   <script defer src="/js/admin-social.js?v=1.3.0"></script>
+  <script defer src="/js/admin-growth.js?v=1.0.0"></script>
   <link rel="stylesheet" href="/css/site-0b7e5c2c2091.css?v=ce9619740fe9">
   
   <link rel="stylesheet" href="/css/custom.css?v=3.2.2">
@@ -98,8 +99,9 @@
         <span>Hệ Thống & Cache</span>
       </button>
       <button class="admin-nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-semibold text-sm transition-all text-left whitespace-nowrap cursor-pointer" data-tab="tab-social">
-        <span class="material-symbols-outlined text-[20px]">share</span>
-        <span>MXH &amp; Tự Đăng</span>
+        <span class="material-symbols-outlined text-[20px] text-primary">smart_toy</span>
+        <span>Tăng Trưởng &amp; Bot Farm</span>
+        <span class="ml-auto px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-black uppercase">HOT</span>
       </button>
       <a href="/operations.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-surface-container text-on-surface-variant text-sm">Vận hành &amp; Kiểm duyệt</a>
     </aside>
@@ -1779,24 +1781,178 @@
       <section id="tab-social" class="admin-tab-pane hidden space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 class="font-display text-2xl font-bold text-on-surface">MXH &amp; Tự Động Đăng Bài</h1>
-            <p class="text-on-surface-variant text-sm mt-0.5">Quản lý bot CineViet Social: tự quét phim mới + TMDb, lên lịch đăng Facebook Page &amp; Threads không trùng lặp</p>
+            <h1 class="font-display text-2xl font-bold text-on-surface">Tăng Trưởng &amp; Dàn Bot Seeding</h1>
+            <p class="text-on-surface-variant text-sm mt-0.5">Quản lý dàn bot clone, tự động quét phim hot từ kho KKPhim và sinh bình luận seeding spintax 100% tự động (chỉ lấy phim, không lấy phim ngắn)</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button id="btn-social-refresh" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-semibold transition-all shadow cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]">refresh</span>
-              <span>Làm mới</span>
-            </button>
-            <button id="btn-social-fill" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-semibold border border-primary/40 transition-all shadow cursor-pointer">
-              <span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span>
-              <span>Tạo &amp; Lên Lịch Tự Động</span>
-            </button>
-            <button id="btn-social-tick" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-bold transition-all shadow-lg shadow-primary/20 cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-auto-batch-seed" type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-indigo-600 hover:brightness-110 text-white text-sm font-bold transition-all shadow-lg shadow-primary/25 cursor-pointer">
               <span class="material-symbols-outlined text-[18px]">bolt</span>
-              <span>Chạy Chu Kỳ Ngay</span>
+              <span>Quét &amp; Sinh Seeding Tự Động (1-Click)</span>
             </button>
           </div>
         </div>
+
+        <!-- Sub-Navigation Navigation Switcher -->
+        <div class="flex flex-wrap items-center gap-2 border-b border-surface-container-highest/60 pb-3">
+          <button type="button" data-subtab="weapons" class="growth-subnav-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold transition-all shadow cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+            <span>Dàn Bot &amp; Sinh Seeding Tự Động</span>
+          </button>
+          <button type="button" data-subtab="official" class="growth-subnav-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container text-on-surface-variant text-xs font-bold hover:text-on-surface transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">campaign</span>
+            <span>Kênh Chính Thức &amp; Lịch Đăng (FB Page, Threads, TG)</span>
+          </button>
+        </div>
+
+        <!-- ================= WEAPONS SUB-PANE ================= -->
+        <div id="growth-weapons-pane" class="space-y-6">
+          <!-- 4 KPI Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface-variant text-xs uppercase font-bold tracking-wider">Dàn Bot Clone</span>
+                <span class="p-2 rounded-xl bg-primary/10 text-primary material-symbols-outlined text-[20px]">smart_toy</span>
+              </div>
+              <div class="mt-3">
+                <div id="growth-stat-bot-total" class="text-2xl font-black font-display text-primary">--</div>
+                <p class="text-xs text-on-surface-variant mt-1">Nick hoạt động / Tổng số nick</p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface-variant text-xs uppercase font-bold tracking-wider">Lượt Seeding Hôm Nay</span>
+                <span class="p-2 rounded-xl bg-sky-500/10 text-sky-400 material-symbols-outlined text-[20px]">forum</span>
+              </div>
+              <div class="mt-3">
+                <div id="growth-stat-bot-actions" class="text-2xl font-black font-display text-sky-400">--</div>
+                <p class="text-xs text-on-surface-variant mt-1">Đã dùng / Giới hạn chống phạt</p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface-variant text-xs uppercase font-bold tracking-wider">Phim Hot Đã Quét</span>
+                <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 material-symbols-outlined text-[20px]">movie</span>
+              </div>
+              <div class="mt-3">
+                <div id="growth-stat-movies-count" class="text-2xl font-black font-display text-emerald-400">--</div>
+                <p class="text-xs text-on-surface-variant mt-1">Kho phim KKPhim sẵn sàng rải link</p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface-variant text-xs uppercase font-bold tracking-wider">Kênh Phân Phối</span>
+                <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 material-symbols-outlined text-[20px]">share</span>
+              </div>
+              <div class="mt-2 space-y-1.5">
+                <div class="flex flex-wrap gap-1.5">
+                  <span id="growth-dist-fb" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-container-highest text-on-surface-variant">FB</span>
+                  <span id="growth-dist-tg" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-container-highest text-on-surface-variant">TG</span>
+                </div>
+                <div id="growth-stat-clip-status" class="text-xs text-on-surface-variant">Tự động hóa 100%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Quản Lý Dàn Bot Seeding -->
+          <div class="p-6 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-container-highest/40 pb-3">
+              <div>
+                <h2 class="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-[22px]">groups</span>
+                  <span>Dàn Tài Khoản Bot Clone (Threads, Telegram, TikTok, Facebook)</span>
+                </h2>
+                <p class="text-xs text-on-surface-variant">Quản lý dàn nick ảo tự động trả lời, kéo link xem phim tự nhiên trên các nền tảng mạng xã hội</p>
+              </div>
+              <button id="btn-open-add-bot-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-[17px]">person_add</span>
+                <span>Thêm Tài Khoản Clone</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-surface-container-highest/60 text-xs font-bold text-on-surface-variant uppercase">
+                    <th class="py-2.5 px-4">Nền Tảng</th>
+                    <th class="py-2.5 px-4">Tên Tài Khoản</th>
+                    <th class="py-2.5 px-4">Hạn Mức Hôm Nay</th>
+                    <th class="py-2.5 px-4">Trạng Thái</th>
+                    <th class="py-2.5 px-4">Lần Dùng Cuối</th>
+                    <th class="py-2.5 px-4 text-right">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody id="growth-bot-table-body">
+                  <tr><td colspan="6" class="text-center py-6 text-on-surface-variant text-sm">Đang tải danh sách dàn bot...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 2: Hệ Thống Tự Động Quét Phim & Sinh Bình Luận Seeding Hàng Loạt -->
+          <div class="p-6 rounded-2xl bg-surface-container-low border border-surface-container-highest/50 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-container-highest/40 pb-3">
+              <div>
+                <h2 class="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-amber-400 text-[22px]">auto_awesome</span>
+                  <span>Tự Động Quét Phim Hot &amp; Sinh Bình Luận Seeding (100% Tự Động)</span>
+                </h2>
+                <p class="text-xs text-on-surface-variant">Tự động lấy kho phim từ KKPhim (phim lẻ, phim bộ — hoàn toàn không lấy phim ngắn). Không cần nhập tay!</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="btn-copy-all-seeds" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold border border-surface-container-highest/60 transition-colors cursor-pointer">
+                  <span class="material-symbols-outlined text-[17px] text-emerald-400">content_copy</span>
+                  <span>Sao Chép Toàn Bộ (Copy All)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto Selector & Controls Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-6 space-y-1">
+                <label class="block text-xs font-bold text-on-surface-variant uppercase">Chọn phim từ danh sách tự động quét (hoặc để tự động chạy tất cả)</label>
+                <select id="seed-auto-movie-select" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-highest/60 focus:outline-none focus:border-primary">
+                  <option value="">Đang tải danh sách phim hot tự động...</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2 space-y-1">
+                <label class="block text-xs font-bold text-on-surface-variant uppercase">Mẫu / phim</label>
+                <select id="seed-per-movie-count" class="w-full px-3 py-2.5 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-highest/60 focus:outline-none focus:border-primary">
+                  <option value="2">2 mẫu/phim</option>
+                  <option value="3" selected>3 mẫu/phim</option>
+                  <option value="5">5 mẫu/phim</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4 flex items-center gap-2">
+                <button id="btn-seed-selected-movie" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold border border-primary/40 transition-all cursor-pointer h-[38px] flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span>
+                  <span>Sinh Phim Đã Chọn</span>
+                </button>
+                <button id="btn-run-auto-batch" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow cursor-pointer h-[38px] flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">bolt</span>
+                  <span>Quét &amp; Sinh Tự Động</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-xs text-on-surface-variant flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Liên kết tạo ra luôn chuẩn định dạng: <code class="text-primary font-mono">https://cineviet.live/phim/{slug}</code> (chỉ phim chính thức).</span>
+            </div>
+
+            <!-- Auto-Generated Samples Container -->
+            <div id="seed-samples-container" class="space-y-4 pt-2">
+              <p class="text-xs text-on-surface-variant italic">Bấm "Quét &amp; Sinh Tự Động" để hệ thống tự động quét phim mới nhất và sinh các bộ bình luận seeding kèm link.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= OFFICIAL SUB-PANE (Existing Scheduler) ================= -->
+        <div id="growth-official-pane" class="hidden space-y-6">
 
         <div id="social-offline-banner" class="hidden p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3">
           <span class="material-symbols-outlined text-rose-400 text-[22px] shrink-0">cloud_off</span>
@@ -2083,6 +2239,7 @@
             <div id="social-logs-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
           </div>
         </div>
+      </div>
       </section>
 
     </main>
@@ -2169,6 +2326,58 @@
       <div id="user-activity-modal-body" class="p-5 overflow-y-auto space-y-3 flex-1 min-h-[260px]">
         <p class="text-center text-sm text-on-surface-variant py-8">Đang tải chi tiết hoạt động...</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm Tài Khoản Bot Clone -->
+  <div id="modal-add-bot-account" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-surface-container rounded-3xl overflow-hidden shadow-2xl border border-surface-container-highest/80 flex flex-col">
+      <div class="p-5 bg-surface-container-high flex items-center justify-between border-b border-surface-container-highest">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[22px]">smart_toy</span>
+          <h3 class="font-bold text-base text-on-surface">Thêm Tài Khoản Clone Vào Dàn Bot</h3>
+        </div>
+        <button id="btn-close-add-bot" class="p-1 rounded-full hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="form-add-bot-account" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Nền tảng</label>
+          <select id="bot-acc-platform" class="w-full p-2.5 rounded-xl bg-surface-container-high text-on-surface text-sm border border-surface-container-highest focus:outline-none focus:ring-1 focus:ring-primary">
+            <option value="threads">Meta Threads</option>
+            <option value="telegram">Telegram (Userbot/Session)</option>
+            <option value="tiktok">TikTok Cookie/Token</option>
+            <option value="facebook">Facebook Cookie/Token</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Tên tài khoản / Username</label>
+          <input id="bot-acc-username" type="text" required class="w-full p-2.5 rounded-xl bg-surface-container-high text-on-surface text-sm border border-surface-container-highest focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Ví dụ: cineviet_fan99" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Token / Cookie / Session String</label>
+          <textarea id="bot-acc-token" required rows="3" class="w-full p-2.5 rounded-xl bg-surface-container-high text-on-surface text-xs font-mono border border-surface-container-highest focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Dán access token, session string hoặc cookie tài khoản..."></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Proxy (Tùy chọn)</label>
+            <input id="bot-acc-proxy" type="text" class="w-full p-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-mono border border-surface-container-highest focus:outline-none focus:ring-1 focus:ring-primary" placeholder="http://user:pass@host:port" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Hạn mức/ngày</label>
+            <input id="bot-acc-max-daily" type="number" min="1" max="100" value="20" class="w-full p-2 rounded-xl bg-surface-container-high text-on-surface text-xs border border-surface-container-highest focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+        </div>
+        <div class="pt-3 flex gap-3">
+          <button type="button" id="btn-cancel-add-bot" class="flex-1 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-sm font-semibold transition-all cursor-pointer">
+            Hủy
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-bold shadow-lg shadow-primary/20 transition-all cursor-pointer">
+            Lưu Tài Khoản
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

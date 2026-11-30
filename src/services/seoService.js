@@ -78,7 +78,8 @@ function deterministicRating(slug) {
 function metadata(req, movie, origin, programmatic = null, itemList = null) {
   const pathname = canonicalPath(req.path);
   const definition = pages[pathname];
-  const detail = /^\/phim\/[^/]+$/.test(pathname) || Boolean(programmatic && movie);
+  const shortDetail = /^\/short-phim\/[^/]+$/.test(pathname);
+  const detail = /^\/phim\/[^/]+$/.test(pathname) || Boolean(programmatic && movie) || shortDetail;
   const watch = pathname.startsWith('/xem-phim/');
   const personMatch = pathname.match(/^\/(?:dien-vien|dao-dien|nghe-si)\/([^/]+)$/);
   const privatePage = /^\/(?:auth|dang-nhap|dang-ky|admin|quan-tri|operations|tai-khoan|danh-sach|tu-phim|tv(?:\/|$)|tv-auth)/.test(pathname);
@@ -101,6 +102,11 @@ function metadata(req, movie, origin, programmatic = null, itemList = null) {
     title = clean(programmatic.title) || title;
     description = clean(programmatic.meta_description) || description;
     canonical = `/${encodeURIComponent(programmatic.url_slug)}`;
+  } else if (movie && shortDetail) {
+    const shortName = clean(movie.name);
+    title = `${shortName} — Phim Ngắn Dọc Full HD Vietsub | CineViet`;
+    description = clean(movie.content || movie.description || shortName).slice(0, 180) || `Xem trọn bộ phim ngắn dọc ${shortName} Full HD Vietsub trên CineViet.`;
+    canonical = `/short-phim/${encodeURIComponent(movie.slug)}`;
   } else if (movie && (detail || watch)) {
     const movieName = clean(movie.name);
     const originName = clean(movie.origin_name || '');
@@ -390,4 +396,4 @@ function sitemap(origin, slugs = []) {
     '</urlset>';
 }
 
-module.exports = { middleware, metadata, decorate, canonicalPath, sitemap, originOf, pages, SUPPORT_EMAIL };
+module.exports = { middleware, metadata, decorate, buildJsonLd, canonicalPath, sitemap, originOf, pages, SUPPORT_EMAIL };

@@ -96,6 +96,77 @@ class IndexNowService {
     };
   }
 
+  expandShortflixUrls(slugs = []) {
+    const urls = [];
+    const seen = new Set();
+    for (const raw of slugs) {
+      const slug = String(raw || '').trim().toLowerCase();
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+      const u = `${ORIGIN}/short-phim/${slug}`;
+      if (!seen.has(u)) {
+        seen.add(u);
+        urls.push(u);
+      }
+    }
+    return urls;
+  }
+
+  async submitCatalogBatch({ limit = 1000, force = false, includeShorts = true } = {}) {
+    const collectedUrls = [
+      `${ORIGIN}/`,
+      `${ORIGIN}/kham-pha`,
+      `${ORIGIN}/short-phim`,
+      `${ORIGIN}/tai-ung-dung`
+    ];
+
+    try {
+      const kkphimService = require('./kkphimService');
+      const home = typeof kkphimService.getHomeData === 'function' ? await kkphimService.getHomeData() : await kkphimService.getHome?.();
+      const items = Array.isArray(home?.items) ? home.items : (Array.isArray(home?.data?.items) ? home.data.items : (Array.isArray(home?.latest) ? home.latest : []));
+      const slugs = items.slice(0, Math.min(200, limit)).map(i => i.slug).filter(Boolean);
+      collectedUrls.push(...this.expandMovieUrls(slugs));
+    } catch (_) {}
+
+    if (includeShorts) {
+      try {
+        const shortflixService = require('./shortflixService');
+        const shortCat = await shortflixService.getCatalog({ limit: 100 });
+        const shortSlugs = (shortCat?.items || []).map(i => i.slug).filter(Boolean);
+        collectedUrls.push(...this.expandShortflixUrls(shortSlugs));
+      } catch (_) {}
+    }
+
+    try {
+      const programmaticService = require('./programmaticService');
+      const progRoutes = typeof programmaticService.getAllRoutes === 'function'
+        ? programmaticService.getAllRoutes()
+        : [];
+      if (Array.isArray(progRoutes) && progRoutes.length > 0) {
+        const progUrls = progRoutes.slice(0, Math.max(100, limit - collectedUrls.length))
+          .map(r => `${ORIGIN}${r.startsWith('/') ? '' : '/'}${r}`);
+        collectedUrls.push(...progUrls);
+      }
+    } catch (_) {}
+
+    const uniqueUrls = [...new Set(collectedUrls)].slice(0, limit);
+    return this.submitUrls(uniqueUrls, { force });
+  }
+
+  startScheduler(intervalMs = 4 * 3600 * 1000) {
+    if (this._timer) return;
+    this._timer = setInterval(() => {
+      this.submitCatalogBatch({ limit: 500 }).catch(() => {});
+    }, intervalMs);
+    this._timer.unref?.();
+  }
+
+  stopScheduler() {
+    if (this._timer) {
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+  }
+
   async submitMovieSlugs(slugs = [], options = {}) {
     const urls = this.expandMovieUrls(slugs);
     return this.submitUrls(urls, options);

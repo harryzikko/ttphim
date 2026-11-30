@@ -29,6 +29,7 @@ const tmdbService = require('../services/tmdbService');
 const seasonService = require('../services/seasonService');
 
 const shortflixService = require('../services/shortflixService');
+const hlsProxyService = require('../services/hlsProxyService');
 
 const { SharedTvAuthService } = require('../services/sharedTvAuthService');
 
@@ -97,6 +98,28 @@ router.use(require('./shortflixRoutes'));
 router.get('/health', (req, res) => {
 
   res.json({ status: true, message: 'KKPhim API is running', timestamp: new Date().toISOString() });
+
+});
+
+
+
+// Public: Telegram Bot Webhook (Quản Gia CineViet @quangiacinevietbot)
+
+router.post('/telegram/webhook', async (req, res) => {
+
+  res.status(200).json({ ok: true });
+
+  try {
+
+    const telegramBotService = require('../services/telegramBotService');
+
+    await telegramBotService.handleWebhookUpdate(req.body);
+
+  } catch (err) {
+
+    console.error('[TelegramWebhook] Error handling update:', err.message);
+
+  }
 
 });
 
@@ -380,7 +403,11 @@ router.get('/stream/vicdn/segment', async (req, res) => {
 
 });
 
-
+// High-performance Cached HLS Segment & Playlist Proxy for all streaming sources
+router.get('/stream/proxy', async (req, res) => {
+  const target = req.query.url;
+  await hlsProxyService.handleSegmentRequest(req, res, target);
+});
 
 // Home Page Aggregated Feed
 
@@ -737,13 +764,18 @@ const handleSearch = async (req, res) => {
       return res.json({ status: true, data: [], movies: [], shorts: [] });
     }
     const trimmed = String(q).trim();
-    const shouldIncludeShorts = include_shorts !== 'false';
+    const shouldIncludeShorts = include_shorts !== 'false' && !/^(?:vp|nc|tv|movie)-/i.test(trimmed) && !trimmed.includes('/phim/');
+
+    const shortPromise = shouldIncludeShorts
+      ? Promise.race([
+          shortflixService.getCatalog({ keyword: trimmed, limit: 12 }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500))
+        ]).catch(() => ({ items: [] }))
+      : Promise.resolve({ items: [] });
 
     const [movieResults, shortRes] = await Promise.all([
       kkphimService.quickSearch(trimmed).catch(() => []),
-      shouldIncludeShorts
-        ? shortflixService.getCatalog({ keyword: trimmed, limit: 12 }).catch(() => ({ items: [] }))
-        : Promise.resolve({ items: [] })
+      shortPromise
     ]);
 
     const shortItems = (shortRes?.items || []).map(s => ({
@@ -1880,6 +1912,258 @@ router.get('/settings/announcement', async (req, res) => {
   } catch (err) {
 
     res.status(500).json({ status: false, message: 'Lỗi tải thông báo hệ thống' });
+
+  }
+
+});
+
+
+
+// Admin Growth: Bot Farm & Automated Seeding Generator
+
+router.get('/admin/growth/stats', async (req, res) => {
+
+  try {
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const socialDistributorService = require('../services/socialDistributorService');
+
+
+
+    const botStats = commentBotEngine.getStats();
+
+    const distribution = {
+
+      facebook: {
+
+        configured: Boolean(socialDistributorService.pageId && socialDistributorService.pageAccessToken),
+
+        pageId: socialDistributorService.pageId ? String(socialDistributorService.pageId).slice(0, 6) + '...' : null
+
+      },
+
+      telegram: {
+
+        configured: Boolean(socialDistributorService.telegramToken && socialDistributorService.telegramTargetChatId),
+
+        chatId: socialDistributorService.telegramTargetChatId
+
+      }
+
+    };
+
+
+
+    res.json({
+
+      status: true,
+
+      data: {
+
+        botStats,
+
+        distribution
+
+      }
+
+    });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi lấy thông tin tăng trưởng: ' + err.message });
+
+  }
+
+});
+
+
+
+// Admin Growth: Fetch Trending Movies for Auto-Seeding (NO short drama)
+
+router.get('/admin/growth/movies/auto-candidates', async (req, res) => {
+
+  try {
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const limit = parseInt(req.query.limit || '20', 10);
+
+    const candidates = await commentBotEngine.getTrendingCandidates({ limit });
+
+    res.json({ status: true, data: candidates });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi quét danh sách phim: ' + err.message });
+
+  }
+
+});
+
+
+
+// Admin Growth: Batch Auto-Generate Spintax Seeding for Trending Movies
+
+router.post('/admin/growth/bot/seed/auto-batch', async (req, res) => {
+
+  try {
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const movieCount = Math.min(Math.max(parseInt(req.body.movieCount || '6', 10), 1), 20);
+
+    const commentsPerMovie = Math.min(Math.max(parseInt(req.body.commentsPerMovie || '3', 10), 1), 10);
+
+    const batch = await commentBotEngine.generateBatchForTrending({ movieCount, commentsPerMovie });
+
+    res.json({ status: true, data: batch });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi tự động sinh bình luận: ' + err.message });
+
+  }
+
+});
+
+
+
+router.post('/admin/growth/bot/accounts', async (req, res) => {
+
+  try {
+
+    const { platform, username, token, proxy, max_daily } = req.body || {};
+
+    if (!platform || !token) {
+
+      return res.status(400).json({ status: false, message: 'Thiếu thông tin platform hoặc token/cookie' });
+
+    }
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const newAcc = commentBotEngine.addAccount({
+
+      platform: String(platform).trim().toLowerCase(),
+
+      username: String(username || '').trim(),
+
+      token: String(token).trim(),
+
+      proxy: proxy ? String(proxy).trim() : null,
+
+      max_daily: parseInt(max_daily, 10) || 20
+
+    });
+
+    res.json({ status: true, account: newAcc, message: 'Đã thêm tài khoản clone thành công!' });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi thêm tài khoản: ' + err.message });
+
+  }
+
+});
+
+
+
+router.delete('/admin/growth/bot/accounts/:id', async (req, res) => {
+
+  try {
+
+    const id = String(req.params.id || '').trim();
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const accounts = commentBotEngine.getAccounts();
+
+    const filtered = accounts.filter(a => a.id !== id);
+
+    if (filtered.length === accounts.length) {
+
+      return res.status(404).json({ status: false, message: 'Không tìm thấy tài khoản bot' });
+
+    }
+
+    commentBotEngine.saveAccounts(filtered);
+
+    res.json({ status: true, message: 'Đã xóa tài khoản bot' });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi xóa tài khoản bot: ' + err.message });
+
+  }
+
+});
+
+
+
+router.post('/admin/growth/bot/toggle/:id', async (req, res) => {
+
+  try {
+
+    const id = String(req.params.id || '').trim();
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const accounts = commentBotEngine.getAccounts();
+
+    const acc = accounts.find(a => a.id === id);
+
+    if (!acc) {
+
+      return res.status(404).json({ status: false, message: 'Không tìm thấy tài khoản' });
+
+    }
+
+    acc.status = acc.status === 'active' ? 'paused' : 'active';
+
+    commentBotEngine.saveAccounts(accounts);
+
+    res.json({ status: true, statusText: acc.status, message: `Đã ${acc.status === 'active' ? 'kích hoạt' : 'tạm dừng'} tài khoản` });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi đổi trạng thái bot: ' + err.message });
+
+  }
+
+});
+
+
+
+router.post('/admin/growth/bot/seed', async (req, res) => {
+
+  try {
+
+    const { title, slug, isShort = false, count = 5 } = req.body || {};
+
+    if (!title || !slug) {
+
+      return res.status(400).json({ status: false, message: 'Vui lòng cung cấp tiêu đề và slug phim' });
+
+    }
+
+    const commentBotEngine = require('../services/commentBotEngine');
+
+    const samples = [];
+
+    const num = Math.min(Math.max(parseInt(count, 10) || 5, 1), 10);
+
+    for (let i = 0; i < num; i++) {
+
+      samples.push(commentBotEngine.generateSpintaxComment({ title, slug }));
+
+    }
+
+    res.json({ status: true, samples });
+
+  } catch (err) {
+
+    res.status(500).json({ status: false, message: 'Lỗi tạo mẫu bình luận: ' + err.message });
 
   }
 

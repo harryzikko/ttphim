@@ -20,6 +20,7 @@
     genre: 'all',
     keyword: '',
     genres: [],
+    items: [],
     hasMore: false,
     activeSlug: '',
     activeEpisode: 1,
@@ -108,7 +109,9 @@
   function destroyHls() {
     if (state.hls) {
       try {
-        state.hls.destroy();
+        state.hls.stopLoad?.();
+        state.hls.detachMedia?.();
+        state.hls.destroy?.();
       } catch (_) {}
       state.hls = null;
     }
@@ -251,10 +254,17 @@
     grid.innerHTML = state.episodes.map((ep) => {
       const active = Number(ep.episode) === Number(state.activeEpisode);
       const cls = active
-        ? 'bg-primary-container text-on-primary-container font-extrabold shadow'
+        ? 'bg-primary-container text-on-primary-container font-extrabold shadow ring-2 ring-primary'
         : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest font-semibold';
       return `<button type="button" data-short-ep="${escapeHtml(ep.episode)}" class="short-ep-btn py-2 px-2 rounded-xl text-xs text-center transition-colors cursor-pointer ${cls}">Tập ${escapeHtml(ep.episode)}</button>`;
     }).join('');
+
+    const activeBtn = grid.querySelector(`[data-short-ep="${state.activeEpisode}"]`);
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      try {
+        activeBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } catch (_) {}
+    }
   }
 
   function attachStreamToVideo(server) {
@@ -266,6 +276,12 @@
     if (!streamUrl) return;
 
     destroyHls();
+    try {
+      video.pause?.();
+      video.removeAttribute('src');
+      video.load?.();
+    } catch (_) {}
+
     const subUrl = server.subtitles?.[0]?.proxy_url || '';
     applySubtitleTrack(subUrl);
 
@@ -284,7 +300,8 @@
       let netRetries = 0;
       hls.on(root.Hls.Events.MANIFEST_PARSED, () => {
         finishLoad();
-        video.play?.().catch(() => {});
+        const p = video.play?.();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
       });
       hls.on(root.Hls.Events.ERROR, (_ev, data) => {
         if (!data?.fatal) return;
@@ -304,7 +321,8 @@
     } else if (video.canPlayType?.('application/vnd.apple.mpegurl')) {
       video.src = streamUrl;
       video.addEventListener('loadedmetadata', finishLoad, { once: true });
-      video.play?.().catch(() => {});
+      const p = video.play?.();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     } else {
       video.src = streamUrl;
       finishLoad();
@@ -314,53 +332,54 @@
   let progressTimer = null;
 
   function saveShortProgress() {
-    const video = document.getElementById('short-video');
-    if (!video || !state.activeSlug) return;
-    const dur = Math.round(Number(video.duration) || 0);
-    const cur = Math.round(Number(video.currentTime) || 0);
-    if (cur < 2 || dur <= 0) return;
-
-    const titleEl = document.getElementById('short-player-title');
-    const posterEl = document.getElementById('short-player-poster');
-    const activeItem = state.items.find(i => i.slug === state.activeSlug);
-    const activeEp = state.activeEpisode || 1;
-    const movieName = activeItem?.name || titleEl?.textContent?.trim() || state.activeSlug;
-    const posterUrl = activeItem?.poster_url || posterEl?.src || '';
-    const thumbUrl = activeItem?.poster_fallback_url || posterUrl;
-    const progressPercent = Math.min(100, Math.round((cur / dur) * 100));
-    const activeServer = state.servers[state.serverIndex];
-    const isFull = Boolean(state.preferFull || activeServer?.is_full);
-
-    const historyData = {
-      movie_slug: state.activeSlug,
-      movie_name: movieName,
-      origin_name: 'Short Phim Dọc',
-      poster_url: posterUrl,
-      thumb_url: thumbUrl,
-      type: 'short-phim',
-      is_short: true,
-      is_full: isFull,
-      category: ['Short Phim'],
-      episode_slug: isFull ? 'full' : `tap-${activeEp}`,
-      episode_name: isFull ? 'Bản Full' : `Tập ${activeEp}`,
-      server_name: isFull ? 'Bản Full (Gộp tất cả tập)' : (activeServer?.name || `Tập lẻ • Tập ${activeEp}`),
-      current_time: cur,
-      duration: dur,
-      progress_percent: progressPercent
-    };
-
     try {
+      const video = document.getElementById('short-video');
+      if (!video || !state.activeSlug) return;
+      const dur = Math.round(Number(video.duration) || 0);
+      const cur = Math.round(Number(video.currentTime) || 0);
+      if (cur < 2 || dur <= 0) return;
+
+      const titleEl = document.getElementById('short-player-title');
+      const posterEl = document.getElementById('short-player-poster');
+      const itemsList = Array.isArray(state.items) ? state.items : [];
+      const activeItem = itemsList.find(i => i.slug === state.activeSlug);
+      const activeEp = state.activeEpisode || 1;
+      const movieName = activeItem?.name || titleEl?.textContent?.trim() || state.activeSlug;
+      const posterUrl = activeItem?.poster_url || posterEl?.src || '';
+      const thumbUrl = activeItem?.poster_fallback_url || posterUrl;
+      const progressPercent = Math.min(100, Math.round((cur / dur) * 100));
+      const activeServer = state.servers[state.serverIndex];
+      const isFull = Boolean(state.preferFull || activeServer?.is_full);
+
+      const historyData = {
+        movie_slug: state.activeSlug,
+        movie_name: movieName,
+        origin_name: 'Short Phim Dọc',
+        poster_url: posterUrl,
+        thumb_url: thumbUrl,
+        type: 'short-phim',
+        is_short: true,
+        is_full: isFull,
+        category: ['Short Phim'],
+        episode_slug: isFull ? 'full' : `tap-${activeEp}`,
+        episode_name: isFull ? 'Bản Full' : `Tập ${activeEp}`,
+        server_name: isFull ? 'Bản Full (Gộp tất cả tập)' : (activeServer?.name || `Tập lẻ • Tập ${activeEp}`),
+        current_time: cur,
+        duration: dur,
+        progress_percent: progressPercent
+      };
+
       const user = root.API?.getUser?.();
       const userId = user?.id || 'guest';
       const key = `TTPhim_progress_${userId}`;
       const records = JSON.parse(localStorage.getItem(key) || '{}');
       records[state.activeSlug] = { ...historyData, updated_at: new Date().toISOString() };
       localStorage.setItem(key, JSON.stringify(records));
-    } catch (_) {}
 
-    if (root.API?.saveHistory) {
-      root.API.saveHistory(historyData).catch(() => {});
-    }
+      if (root.API?.saveHistory) {
+        root.API.saveHistory(historyData).catch(() => {});
+      }
+    } catch (_) {}
   }
 
   function startProgressTimer() {
@@ -375,8 +394,41 @@
     }
   }
 
+  function buildServersForEpisode(slug, epNum) {
+    if (!Array.isArray(state.episodes) || state.episodes.length === 0) return [];
+    const targetEp = Number(epNum) || 1;
+    const epObj = state.episodes.find(e => Number(e.episode) === targetEp) || state.episodes[targetEp - 1];
+    const servers = [];
+    if (epObj?.video_url) {
+      const subs = (Array.isArray(epObj.subtitles) ? epObj.subtitles : [])
+        .map((sub, i) => ({
+          id: String(sub.id || `sub-${i}`),
+          lang: String(sub.lang || 'vi'),
+          label: 'Tiếng Việt',
+          proxy_url: `/api/shortflix/subtitle?url=${encodeURIComponent(sub.url)}`
+        }));
+      servers.push({
+        name: `Tập lẻ • Tập ${targetEp}`,
+        raw_title: epObj.quality || '1080p',
+        is_full: false,
+        url: epObj.video_url,
+        subtitles: subs
+      });
+    }
+    if (state.episodes.length > 1) {
+      servers.push({
+        name: 'Bản Full (Gộp tất cả tập)',
+        raw_title: 'Full Series',
+        is_full: true,
+        url: `/api/shortflix/playlist?slug=${encodeURIComponent(slug)}`,
+        subtitles: []
+      });
+    }
+    return servers;
+  }
+
   async function loadEpisode(episodeNum) {
-    if (!state.activeSlug || !root.API?.getShortflixStream) return;
+    if (!state.activeSlug) return;
     const myToken = ++state.loadToken;
     state.activeEpisode = Number(episodeNum) || 1;
     saveShortProgress();
@@ -385,26 +437,43 @@
     const loading = document.getElementById('short-player-loading');
     loading?.classList.remove('hidden');
 
-    try {
-      const data = await root.API.getShortflixStream(state.activeSlug, state.activeEpisode);
-      if (myToken !== state.loadToken) return;
-      state.servers = Array.isArray(data?.servers) ? data.servers : [];
+    // 1. Instant switch from in-memory episodes list if available
+    const localServers = buildServersForEpisode(state.activeSlug, state.activeEpisode);
+    if (localServers.length > 0) {
+      state.servers = localServers;
       let matchIdx = state.servers.findIndex(s => Boolean(s.is_full) === Boolean(state.preferFull));
       if (matchIdx < 0) matchIdx = 0;
       state.serverIndex = matchIdx;
       renderServerList();
       renderEpisodes();
-
       if (state.servers[state.serverIndex]) {
         attachStreamToVideo(state.servers[state.serverIndex]);
-      } else {
-        loading?.classList.add('hidden');
-        toast('Không tìm thấy luồng phát cho tập này', 'error');
       }
-    } catch (err) {
-      if (myToken !== state.loadToken) return;
-      loading?.classList.add('hidden');
-      toast(err?.message || 'Lỗi tải luồng phát Short Phim', 'error');
+    }
+
+    // 2. Refresh or fallback from upstream stream API
+    if (root.API?.getShortflixStream) {
+      try {
+        const data = await root.API.getShortflixStream(state.activeSlug, state.activeEpisode);
+        if (myToken !== state.loadToken) return;
+        if (Array.isArray(data?.servers) && data.servers.length > 0) {
+          state.servers = data.servers;
+          let matchIdx = state.servers.findIndex(s => Boolean(s.is_full) === Boolean(state.preferFull));
+          if (matchIdx < 0) matchIdx = 0;
+          state.serverIndex = matchIdx;
+          renderServerList();
+          renderEpisodes();
+          if (localServers.length === 0 && state.servers[state.serverIndex]) {
+            attachStreamToVideo(state.servers[state.serverIndex]);
+          }
+        }
+      } catch (err) {
+        if (myToken !== state.loadToken) return;
+        if (localServers.length === 0) {
+          loading?.classList.add('hidden');
+          toast(err?.message || 'Lỗi tải luồng phát Short Phim', 'error');
+        }
+      }
     }
   }
 
@@ -466,10 +535,11 @@
         keyword: state.keyword,
         limit: state.limit
       });
+      state.items = Array.isArray(data?.items) ? data.items : [];
       state.genres = Array.isArray(data?.genres) ? data.genres : [];
       state.hasMore = Boolean(data?.pagination?.hasMore);
       renderGenres();
-      renderCatalogGrid(data?.items || []);
+      renderCatalogGrid(state.items);
     } catch (err) {
       if (statusEl) statusEl.textContent = err?.message || 'Lỗi tải danh mục Short Phim.';
       toast(err?.message || 'Không tải được Short Phim', 'error');
@@ -527,7 +597,10 @@
     document.getElementById('short-episode-grid')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.short-ep-btn');
       const ep = Number.parseInt(btn?.getAttribute('data-short-ep') || '', 10);
-      if (Number.isFinite(ep)) loadEpisode(ep);
+      if (Number.isFinite(ep)) {
+        state.preferFull = false;
+        loadEpisode(ep);
+      }
     });
 
     document.getElementById('short-server-list')?.addEventListener('click', (e) => {
@@ -542,11 +615,17 @@
     });
 
     document.getElementById('btn-short-prev-ep')?.addEventListener('click', () => {
-      if (state.activeEpisode > 1) loadEpisode(state.activeEpisode - 1);
+      if (state.activeEpisode > 1) {
+        state.preferFull = false;
+        loadEpisode(state.activeEpisode - 1);
+      }
     });
 
     document.getElementById('btn-short-next-ep')?.addEventListener('click', () => {
-      if (state.activeEpisode < state.episodes.length) loadEpisode(state.activeEpisode + 1);
+      if (state.activeEpisode < state.episodes.length) {
+        state.preferFull = false;
+        loadEpisode(state.activeEpisode + 1);
+      }
     });
 
     document.getElementById('btn-short-sub-toggle')?.addEventListener('click', (e) => {
@@ -561,6 +640,7 @@
       const autoNext = document.getElementById('short-auto-next')?.checked;
       const isFull = Boolean(state.servers[state.serverIndex]?.is_full);
       if (autoNext && !isFull && state.activeEpisode < state.episodes.length) {
+        state.preferFull = false;
         loadEpisode(state.activeEpisode + 1);
       }
     });

@@ -12,7 +12,9 @@ const {
   isAllowedUpstreamUrl,
   normalizeSubtitleToVtt,
   buildFallbackPosterUrl,
-  normalizeHlsPlaylist
+  normalizeHlsPlaylist,
+  extractVideosFromHtml,
+  toGenreSlug
 } = require('../src/services/shortflixService');
 const { createShortflixRouter } = require('../src/routes/shortflixRoutes');
 
@@ -364,8 +366,154 @@ test('public/short-phim.html renders grid + 9:16 player safely against XSS and h
     assert.ok(window.document.getElementById('short-player-title').textContent.includes(attack));
     assert.equal(window.document.getElementById('short-episode-grid').querySelectorAll('.short-ep-btn').length, 2);
     assert.equal(playerSection.querySelector('svg, script, img[src="x"]'), null);
+
+    // Switch episode test (simulate playing video with currentTime > 2 and switching to episode 2)
+    const video = window.document.getElementById('short-video');
+    video.currentTime = 10;
+    video.duration = 90;
+    const ep2Btn = window.document.querySelector('.short-ep-btn[data-short-ep="2"]');
+    assert.ok(ep2Btn);
+    ep2Btn.click();
+    await tick();
+    await tick();
+    assert.match(window.document.getElementById('short-player-ep-label').textContent, /Tập 2/);
+
+    // Click prev button -> switches back to episode 1
+    window.document.getElementById('btn-short-prev-ep').click();
+    await tick();
+    await tick();
+    assert.match(window.document.getElementById('short-player-ep-label').textContent, /Tập 1/);
+
     assert.deepEqual(errors, []);
   } finally {
     window.close();
   }
+});
+
+test('ShortflixService supports direct shortflix.net HTML parsing, detail API and stream versions', async () => {
+  assert.equal(toGenreSlug('Tổng tài'), 'tong-tai');
+  assert.equal(toGenreSlug('tong-tai'), 'tong-tai');
+  assert.equal(toGenreSlug('Hành động'), 'hanh-dong');
+  assert.equal(toGenreSlug('Cổ đại'), 'co-dai');
+
+  const mockShortflixHtml = [
+    '<!DOCTYPE html><html><body>',
+    '<script>self.__next_f.push([1,"7:[\\"$\\",\\"div\\",null,{\\"children\\":',
+    '[{\\"id\\":\\"264735\\",\\"title\\":\\"365 Ng\\u00e0y Thu\\u1ed9c V\\u1ec1 T\\u00f4i\\",\\"description\\":\\"Lo\\u1ea1t phim 42 t\\u1eadp.\\",\\"slug\\":\\"365-ngay-thuoc-ve-toi\\",\\"thumbnailUrl\\":\\"https://cdn2.nsstorage.space/365/cover.webp\\"},',
+    '{\\"id\\":\\"264726\\",\\"title\\":\\"V\\u00f5 S\\u0129 Y\\u00eau T\\u00f4i\\",\\"description\\":\\"Lo\\u1ea1t phim 60 t\\u1eadp.\\",\\"slug\\":\\"vo-si-yeu-toi\\",\\"thumbnailUrl\\":\\"https://cdn2.nsstorage.space/vosi/cover.webp\\"}]',
+    '}]])</script></body></html>'
+  ].join('');
+
+  const parsed = extractVideosFromHtml(mockShortflixHtml);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].slug, '365-ngay-thuoc-ve-toi');
+  assert.equal(parsed[0].episode_count_hint, 42);
+  assert.equal(parsed[1].slug, 'vo-si-yeu-toi');
+  assert.equal(parsed[1].episode_count_hint, 60);
+
+  const service = new ShortflixService({
+    baseUrl: 'https://www.shortflix.net',
+    fetcher: async (url) => {
+      const s = String(url);
+      if (s.endsWith('/api/genres')) {
+        return {
+          ok: true,
+          json: async () => [
+            { name: 'Action', slug: 'action', translates: [{ lang: 'vi_VN', name: 'Hành động', slug: 'hanh-dong' }] },
+            { name: 'CEO', slug: 'ceo', translates: [{ lang: 'vi_VN', name: 'Tổng tài', slug: 'tong-tai' }] }
+          ]
+        };
+      }
+      if (s.includes('/api/search')) {
+        return {
+          ok: true,
+          json: async () => ({
+            items: [
+              { id: '264735', title: '365 Ngày Thuộc Về Tôi', description: 'Loạt phim 42 tập.', slug: '365-ngay-thuoc-ve-toi', thumbnailUrl: 'https://cdn2.nsstorage.space/365/cover.webp' },
+              { id: '264726', title: 'Võ Sĩ Yêu Tôi', description: 'Loạt phim 60 tập.', slug: 'vo-si-yeu-toi', thumbnailUrl: 'https://cdn2.nsstorage.space/vosi/cover.webp' }
+            ]
+          })
+        };
+      }
+      if (s.includes('/vi/home') || s.includes('/vi/search') || s.includes('/vi/genres')) {
+        return {
+          ok: true,
+          text: async () => mockShortflixHtml
+        };
+      }
+      if (s.includes('/api/videos/365-ngay-thuoc-ve-toi')) {
+        return {
+          ok: true,
+          json: async () => ({
+            id: '264735',
+            title: '365 Ngày Thuộc Về Tôi',
+            description: 'Phim 42 tập',
+            slug: '365-ngay-thuoc-ve-toi',
+            thumbnailUrl: 'https://cdn2.nsstorage.space/365/cover.webp',
+            episodes: [
+              {
+                episodeNumber: 1,
+                title: 'Episode 1',
+                thumbnailUrl: 'https://cdn2.nsstorage.space/365/1/cover.webp',
+                versions: [{
+                  quality: '1080p',
+                  videoUrl: 'https://cdn2.nsstorage.space/365/1/hls/ep1.m3u8',
+                  subtitles: [{ url: 'https://cdn2.nsstorage.space/365/1/sub.vtt', lang: 'vi' }]
+                }]
+              },
+              {
+                episodeNumber: 2,
+                title: 'Episode 2',
+                thumbnailUrl: 'https://cdn2.nsstorage.space/365/2/cover.webp',
+                versions: [{
+                  quality: '1080p',
+                  videoUrl: 'https://cdn2.nsstorage.space/365/2/hls/ep2.m3u8',
+                  subtitles: []
+                }]
+              }
+            ]
+          })
+        };
+      }
+      if (s.includes('ep1.m3u8')) {
+        return {
+          ok: true,
+          text: async () => '#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\nhttps://cdn2.nsstorage.space/seg1.ts\n#EXT-X-ENDLIST'
+        };
+      }
+      if (s.includes('ep2.m3u8')) {
+        return {
+          ok: true,
+          text: async () => '#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\nhttps://cdn2.nsstorage.space/seg2.ts\n#EXT-X-ENDLIST'
+        };
+      }
+      throw new Error(`Unexpected URL ${s}`);
+    }
+  });
+
+  const genres = await service.getGenres();
+  assert.ok(genres.includes('Hành động'));
+  assert.ok(genres.includes('Tổng tài'));
+
+  const cat = await service.getCatalog({ page: 1, limit: 10, genre: 'Tổng tài' });
+  assert.equal(cat.items.length, 2);
+  assert.equal(cat.items[0].slug, '365-ngay-thuoc-ve-toi');
+
+  const detail = await service.getDetail('365-ngay-thuoc-ve-toi');
+  assert.equal(detail.item.total_episodes, 2);
+  assert.equal(detail.episodes[0].episode, 1);
+  assert.equal(detail.episodes[0].video_url, 'https://cdn2.nsstorage.space/365/1/hls/ep1.m3u8');
+
+  const streams = await service.getStreams('365-ngay-thuoc-ve-toi', 1);
+  assert.equal(streams.servers.length, 2);
+  assert.equal(streams.servers[0].is_full, false);
+  assert.equal(streams.servers[0].url, 'https://cdn2.nsstorage.space/365/1/hls/ep1.m3u8');
+  assert.equal(streams.servers[0].subtitles.length, 1);
+  assert.equal(streams.servers[1].is_full, true);
+  assert.ok(streams.servers[1].url.includes('/api/shortflix/playlist?slug=365-ngay-thuoc-ve-toi'));
+
+  const merged = await service.fetchPlaylist('365-ngay-thuoc-ve-toi');
+  assert.ok(merged.includes('https://cdn2.nsstorage.space/seg1.ts'));
+  assert.ok(merged.includes('https://cdn2.nsstorage.space/seg2.ts'));
+  assert.ok(merged.includes('#EXT-X-DISCONTINUITY'));
 });

@@ -106,7 +106,7 @@ void main() {
       if (request.url.path.contains('/api/shortflix')) {
         return response({'status': true, 'data': {'items': [], 'genres': [], 'pagination': {'page': 1, 'hasMore': false}}});
       }
-      final keyword = request.url.queryParameters['keyword']!;
+      final keyword = request.url.queryParameters['keyword'] ?? request.url.queryParameters['q'] ?? '';
       final completion = Completer<http.Response>();
       requests[keyword] = completion;
       return completion.future;

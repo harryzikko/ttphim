@@ -546,14 +546,46 @@ class ApiService {
     return [];
   }
 
-  /// Search movies by keyword
+  /// Search movies by keyword (Primary: CineViet multi-source backend; Fallback: PhimAPI)
   static Future<List<Movie>> searchMovies(
     String keyword, {
     int page = 1,
   }) async {
-    if (keyword.trim().isEmpty) return [];
+    final cleanKeyword = keyword.trim();
+    if (cleanKeyword.isEmpty) return [];
+
+    // 1. Primary: CineViet backend multi-source search (KKPhim, VodPhim, NguonC, ViCDN)
     try {
-      final encoded = Uri.encodeComponent(keyword.trim());
+      final backendRes = await _backend(
+        '/api/search',
+        query: {
+          'q': cleanKeyword,
+          'keyword': cleanKeyword,
+          if (page > 1) 'page': page.toString(),
+        },
+      );
+      if (backendRes?['status'] == true) {
+        dynamic rawItems = backendRes?['data'] ?? backendRes?['movies'];
+        if (rawItems is Map && rawItems['items'] is List) {
+          rawItems = rawItems['items'];
+        } else if (backendRes?['items'] is List) {
+          rawItems = backendRes!['items'];
+        }
+        if (rawItems is List && rawItems.isNotEmpty) {
+          final movies = rawItems
+              .whereType<Map<String, dynamic>>()
+              .map((m) => Movie.fromJson(m))
+              .toList();
+          if (movies.isNotEmpty) {
+            return movies;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 2. Fallback: Query PhimAPI directly if backend is offline or returned no results
+    try {
+      final encoded = Uri.encodeComponent(cleanKeyword);
       final uri = Uri.parse(
         '$baseUrl/v1/api/tim-kiem?keyword=$encoded&page=$page',
       );

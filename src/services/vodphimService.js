@@ -635,8 +635,15 @@ class VodphimService {
   }
 
   async searchVodphim(keyword, { unlimited = false } = {}) {
-    const trimmed = String(keyword || '').trim();
+    let trimmed = String(keyword || '').trim();
     if (!trimmed) return [];
+
+    // Extract slug if full URL is passed
+    const urlMatch = trimmed.match(/\/phim\/([a-z0-9-]+)/i);
+    if (urlMatch) trimmed = urlMatch[1];
+
+    const cleanKw = trimmed.replace(/^vp-/i, '').replace(/[-_]+/g, ' ').trim();
+    const cleanSlug = cleanBareSlug(trimmed);
 
     const cacheKey = `vp-search-${trimmed.toLowerCase()}-${unlimited ? 'all' : '24'}`;
     const cached = this.cache.get(cacheKey);
@@ -654,13 +661,37 @@ class VodphimService {
       }
     };
 
+    // 1. Direct slug probe in local index or API
+    if (cleanSlug) {
+      const indexed = this.slugIndex.get(cleanSlug) || this.slugIndex.get(`vp-${cleanSlug}`);
+      if (indexed) {
+        resultsMap.set(indexed.original_slug || cleanSlug, indexed);
+      } else {
+        try {
+          const directRes = await this.fetchJson(`/phim/${encodeURIComponent(cleanSlug)}`);
+          if (directRes?.status && directRes?.movie) {
+            const directNorm = this.normalizeMovieItem(directRes.movie);
+            if (directNorm) {
+              this.indexMovie(directNorm);
+              resultsMap.set(directNorm.original_slug, directNorm);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     try {
       const limit = unlimited ? 40 : 24;
-      const page1 = await this.fetchJson(`/tim-kiem?q=${encodeURIComponent(trimmed)}&page=1&limit=${limit}`);
+      const searchTarget = cleanKw || trimmed;
+      const page1 = await this.fetchJson(`/tim-kiem?q=${encodeURIComponent(searchTarget)}&page=1&limit=${limit}`);
       absorb(page1?.items);
       if (unlimited && Number(page1?.pagination?.totalPages) >= 2) {
-        const page2 = await this.fetchJson(`/tim-kiem?q=${encodeURIComponent(trimmed)}&page=2&limit=${limit}`).catch(() => null);
+        const page2 = await this.fetchJson(`/tim-kiem?q=${encodeURIComponent(searchTarget)}&page=2&limit=${limit}`).catch(() => null);
         absorb(page2?.items);
+      }
+      if (resultsMap.size === 0 && searchTarget !== trimmed) {
+        const alt = await this.fetchJson(`/tim-kiem?q=${encodeURIComponent(trimmed)}&page=1&limit=${limit}`).catch(() => null);
+        absorb(alt?.items);
       }
     } catch (err) {
       console.warn(`[VodPhim] searchVodphim error for "${trimmed}":`, err.message);
@@ -669,11 +700,22 @@ class VodphimService {
     // Supplement from synced catalog index
     if (this.allMovies.length > 0) {
       const kwNorm = normalizeVietnamese(trimmed);
+      const cleanNorm = normalizeVietnamese(cleanKw);
+      const bareNorm = cleanBareSlug(trimmed);
       for (const m of this.allMovies) {
         if (resultsMap.has(m.original_slug)) continue;
         const titleNorm = normalizeVietnamese(m.name);
         const origNorm = normalizeVietnamese(m.origin_name);
-        if (titleNorm.includes(kwNorm) || origNorm.includes(kwNorm)) {
+        const mSlugNorm = cleanBareSlug(m.slug || m.original_slug);
+        const mOrigSlugNorm = cleanBareSlug(m.original_slug);
+
+        const isMatch = (
+          (kwNorm && (titleNorm.includes(kwNorm) || origNorm.includes(kwNorm))) ||
+          (cleanNorm && (titleNorm.includes(cleanNorm) || origNorm.includes(cleanNorm))) ||
+          (bareNorm && (mSlugNorm === bareNorm || mOrigSlugNorm === bareNorm || mSlugNorm.includes(bareNorm)))
+        );
+
+        if (isMatch) {
           resultsMap.set(m.original_slug, m);
         }
       }
