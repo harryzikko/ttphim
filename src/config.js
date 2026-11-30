@@ -1,6 +1,6 @@
 const path = require('path');
 const crypto = require('crypto');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const configuredSecret = process.env.JWT_SECRET || '';
