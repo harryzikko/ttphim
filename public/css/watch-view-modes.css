@@ -7,7 +7,7 @@ body:has(#m-player-wrapper) { --watch-header-height: 0px; --watch-strip-height: 
   z-index: 46;
   min-height: var(--watch-strip-height);
   padding-block: 4px;
-  background: #171922;
+  background: #0E1320;
   transition: none;
 }
 #top-watch-bar > div { min-height: 48px; flex-wrap: nowrap; }
@@ -29,7 +29,7 @@ body:has(#m-player-wrapper) { --watch-header-height: 0px; --watch-strip-height: 
   outline-offset: 3px;
 }
 #watch-mode-bar { display: flex; justify-content: flex-end; gap: 8px; padding-inline: 12px; }
-#watch-mode-bar button { padding: 4px 12px; border: 1px solid #ffffff30; border-radius: 8px; color: #f3f3f6; background: #252834; font-size: 13px; }
+#watch-mode-bar button { padding: 4px 12px; border: 1px solid #ffffff30; border-radius: 8px; color: #f3f3f6; background: #1B2236; font-size: 13px; }
 #cinema-backdrop-scrim {
   position: fixed;
   inset: 0;
@@ -53,7 +53,7 @@ body:has(#m-player-wrapper) { --watch-header-height: 0px; --watch-strip-height: 
   transition: none;
 }
 #cinema-floating-controls[hidden] { display: none !important; }
-#btn-floating-light { border: 1px solid #a9b5c9; border-radius: 10px; padding: 4px 12px; background: #252834; color: #fff; transform: none; box-shadow: none; }
+#btn-floating-light { border: 1px solid #a9b5c9; border-radius: 10px; padding: 4px 12px; background: #1B2236; color: #fff; transform: none; box-shadow: none; }
 /* Keep high-z-index toasts/dialog siblings under the dimmer as well. */
 body.cinema-lights-active [inert] { isolation: isolate; z-index: 0 !important; }
 body.cinema-lights-active #cinema-backdrop-scrim { opacity: 1 !important; pointer-events: auto !important; }

@@ -23,7 +23,7 @@ body .episode-sources button:disabled { opacity: .4; cursor: not-allowed; }
 #episode-selector .episode-choice:focus-visible { outline: 2px solid #f4c8cb; outline-offset: 3px; }
 .episode-choice-play { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #ffffff06; color: #7f899c; font-size: 17px; }
 .episode-choice:hover .episode-choice-play { background: #e50914; color: #fff; }
-body #watch-source-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; padding: 16px; box-shadow: none; background: #191b24; }
+body #watch-source-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; padding: 16px; box-shadow: none; background: #151B2B; }
 #watch-source-actions > div:last-child { align-self: end; }
 body .episode-drawer-choice { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; padding: 11px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #c2cad8; text-align: left; cursor: pointer; }
 body .episode-drawer-choice:hover { background: #ffffff05; }

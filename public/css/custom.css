@@ -53,7 +53,7 @@ html {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #1d1f29 25%, #282933 50%, #1d1f29 75%);
+  background: linear-gradient(90deg, #1B2236 25%, #242C44 50%, #1B2236 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
@@ -178,7 +178,7 @@ html {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ffb4aa;
+  background: #FBBF24;
   cursor: pointer;
   box-shadow: 0 0 6px rgba(229, 9, 20, 0.8);
 }
@@ -186,7 +186,7 @@ html {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ffb4aa;
+  background: #FBBF24;
   cursor: pointer;
   border: none;
   box-shadow: 0 0 6px rgba(229, 9, 20, 0.8);

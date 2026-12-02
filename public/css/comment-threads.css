@@ -1,5 +1,5 @@
 /* One visual language for movie discussion, without changing comment API/state. */
-.comment-compose-card { padding: 18px; border: 1px solid #ffffff0c; border-radius: 12px; background: #191b24; }
+.comment-compose-card { padding: 18px; border: 1px solid #ffffff0c; border-radius: 12px; background: #151B2B; }
 .comment-compose-card h4 { margin: 0 0 14px; color: #e3e7ef; font-size: 16px; font-weight: 650; }
 .comment-author { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; font-size: 12px; color: #9ca5b6; }
 .comment-author img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }

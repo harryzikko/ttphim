@@ -60,6 +60,79 @@ main,
   background-color: var(--cv-frost-modal) !important;
 }
 
+/* Tailwind opacity & gradient surface helpers across site-*.css pages */
+.bg-surface\/80 {
+  background-color: rgba(9, 13, 22, 0.86) !important;
+}
+
+.bg-surface-container-high\/95,
+.bg-surface-container-highest\/95 {
+  background-color: rgba(27, 34, 54, 0.96) !important;
+}
+
+.border-surface-container-highest,
+.border-surface-container-high {
+  border-color: var(--cv-frost-border) !important;
+}
+
+.text-on-surface {
+  color: var(--cv-text-primary);
+}
+
+.text-on-surface-variant {
+  color: var(--cv-text-secondary);
+}
+
+.from-surface-container-low {
+  --tw-gradient-from: var(--cv-frost-low) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(21 27 43 / 0) var(--tw-gradient-to-position);
+}
+
+.via-surface-container {
+  --tw-gradient-via: var(--cv-frost-elevated) var(--tw-gradient-via-position);
+}
+
+.to-surface-container-low {
+  --tw-gradient-to: var(--cv-frost-low) var(--tw-gradient-to-position);
+}
+
+/* Unified Frost Surfaces for Watch, Detail, Library, Account, TV & Footer */
+#detail-film-info,
+#detail-episodes-card,
+#detail-recommendations,
+.comment-compose-card,
+.movie-rating-card,
+#watch-comment-composer,
+#catalog-advanced-filters,
+#auth-card,
+#library-summary,
+.cv-footer {
+  border-color: var(--cv-frost-border);
+}
+
+.cv-footer {
+  background: radial-gradient(ellipse at 12% 0%, rgba(251, 191, 36, 0.08), transparent 44%),
+              radial-gradient(ellipse at 88% 0%, rgba(56, 189, 248, 0.07), transparent 44%),
+              var(--cv-winter-midnight) !important;
+  color: var(--cv-text-primary) !important;
+  border-top: 1px solid var(--cv-frost-border) !important;
+}
+
+.cv-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(224, 242, 254, 0.35) 22%, rgba(251, 191, 36, 0.52) 50%, rgba(224, 242, 254, 0.35) 78%, transparent 100%);
+  pointer-events: none;
+}
+
+.cv-footer a:hover {
+  color: var(--cv-gold) !important;
+}
+
 /* Selection highlight */
 ::selection {
   background-color: var(--cv-crimson);

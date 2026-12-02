@@ -30,7 +30,7 @@
   padding: 10px 12px;
   border: 1px solid #77717e;
   border-radius: 10px;
-  background: #11131c;
+  background: #090D16;
   color: #fff;
   font: inherit;
   font-size: 16px;
@@ -58,7 +58,7 @@
 }
 .m-security button:disabled { opacity: .55; cursor: not-allowed; }
 .m-security :focus-visible { outline: 3px solid #ffb4b8; outline-offset: 3px; }
-.m-security code, .m-security pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.8; padding: 12px; background: #11131c; border-radius: 10px; user-select: text; }
+.m-security code, .m-security pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.8; padding: 12px; background: #090D16; border-radius: 10px; user-select: text; }
 .m-security ul { list-style: none; padding: 0; margin: 16px 0 0; }
 .m-security li { padding: 16px; margin-top: 12px; border: 1px solid var(--security-border); border-radius: 12px; overflow-wrap: anywhere; }
 .m-session-current { display: inline-block; border: 1px solid #64b693; border-radius: 20px; padding: 3px 10px; margin-top: 8px; color: #a5efcd; font-size: 13px; }

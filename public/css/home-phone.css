@@ -47,7 +47,7 @@
   #section-kham-pha-khu-vuc-the-loai :is(#explore-region-grid, #explore-genre-grid) h3 { font-size: 15px; line-height: 20px; }
   #section-kham-pha-khu-vuc-the-loai :is(#explore-region-grid, #explore-genre-grid) p { display: none; }
   #section-kham-pha-khu-vuc-the-loai :is(#tab-panel-region, #tab-panel-genre) > div:first-child > a { min-height: 40px; font-size: 12px; }
-  #home-cinema-promo { padding: 18px; background: #191b24; border: 1px solid #ffffff12; }
+  #home-cinema-promo { padding: 18px; background: #151B2B; border: 1px solid #ffffff12; }
   #home-cinema-promo > div.absolute { display: none; }
   #home-cinema-promo > div.relative { gap: 12px; }
   #home-cinema-promo > div.relative > div:first-child { display: flex; flex-direction: column; gap: 8px; }

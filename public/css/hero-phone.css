@@ -4,7 +4,7 @@
     --phone-hero-height: clamp(440px, calc((100vw - 24px) * 1.5), 630px);
     width: min(calc(100% - 24px), 420px); min-height: 0;
     margin: 14px auto 12px; border: 1px solid #ffffff1c; border-radius: 16px;
-    background: #0c0e17; overflow: hidden;
+    background: #090D16; overflow: hidden;
   }
   #home-hero .hero-layout { height: var(--phone-hero-height); min-height: 0; }
   #home-hero .hero-bg-layer::before, #m-spotlight-bg::before { opacity: .25; }
@@ -12,7 +12,7 @@
     object-position: center top; -webkit-mask-image: none; mask-image: none;
   }
   #home-hero .hero-bg-container::after, #m-spotlight-bg::after {
-    background: linear-gradient(0deg, #0c0e17 0%, #0c0e17ed 15%, #0c0e1799 32%, #0c0e1720 52%, transparent 70%);
+    background: linear-gradient(0deg, #090D16 0%, #090D16ed 15%, #090D1699 32%, #090D1620 52%, transparent 70%);
   }
   #home-hero .hero-main-content {
     position: absolute; inset: 0; display: flex; align-items: flex-end;
@@ -57,7 +57,7 @@
   }
   #home-hero #hero-action-deck .material-symbols-outlined,
   #m-spotlight-section .m-hero-actions .material-symbols-outlined { font-size: 20px; line-height: 1; }
-  #home-hero #hero-action-deck > button[title] { border: 1px solid #ffffff30; background: #282933cc; }
+  #home-hero #hero-action-deck > button[title] { border: 1px solid #ffffff30; background: #242C44cc; }
   #home-hero #hero-poster-deck {
     position: absolute; inset: auto 12px 4px; width: auto; margin: 0; padding: 0;
   }
@@ -93,7 +93,7 @@
   }
   #home-hero #hero-action-deck > :is(#hero-favorite-btn, #hero-info-btn),
   #m-spotlight-section .m-hero-actions > :is(#m-spotlight-watchlist-btn, #m-spotlight-info-btn) {
-    border-color: #ffffff30; background: #282933cc;
+    border-color: #ffffff30; background: #242C44cc;
   }
   #home-hero #hero-action-deck .material-symbols-outlined,
   #m-spotlight-section .m-hero-actions .material-symbols-outlined {

@@ -51,7 +51,7 @@
 #home-hero #hero-content-deck > p { order: 4; }
 #home-hero #hero-content-deck > #hero-action-deck { order: 5; }
 #home-hero #hero-content-deck > div:first-child > span:not(:first-child) {
-  background: #11131c73; color: #f0f0f5; font-size: 11px; font-weight: 500; border-radius: 4px;
+  background: #090D1673; color: #f0f0f5; font-size: 11px; font-weight: 500; border-radius: 4px;
 }
 #home-hero h1 {
   font-size: clamp(36px, 3.7vw, 68px); line-height: 1.1; font-weight: 800;
@@ -70,12 +70,12 @@
 #home-hero #hero-action-deck { gap: 10px; padding-top: 10px; }
 #home-hero #hero-action-deck :is(a, button) { min-height: 44px; border-radius: 999px; box-shadow: none; font-size: 14px; }
 #home-hero #hero-play-btn { padding: 11px 25px; font-weight: 700; }
-#home-hero #hero-action-deck > button[title] { padding: 10px; background: #11131c66; border: 1px solid #ffffff45; }
+#home-hero #hero-action-deck > button[title] { padding: 10px; background: #090D1666; border: 1px solid #ffffff45; }
 #home-hero #hero-poster-deck { position: absolute; right: clamp(24px, 3vw, 64px); bottom: 58px; width: auto; padding: 0; }
 #home-hero #hero-poster-card { display: none; }
 #home-hero #hero-poster-deck > div { width: auto; display: block; }
 #home-hero .hero-carousel-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: auto; margin: 0; }
-#home-hero .hero-carousel-controls > button { width: 40px; height: 40px; min-height: 40px; border: 1px solid var(--hero-border); border-radius: 9px; background: #11131c8c; }
+#home-hero .hero-carousel-controls > button { width: 40px; height: 40px; min-height: 40px; border: 1px solid var(--hero-border); border-radius: 9px; background: #090D168c; }
 #home-hero #hero-slide-dots { display: flex; gap: 4px; max-width: 180px; flex-wrap: nowrap; }
 #home-hero #hero-slide-dots button { position: relative; flex-shrink: 0; width: 14px; min-height: 30px; border: 0; padding: 0; background: transparent; transition: width 160ms ease; }
 #home-hero #hero-slide-dots button::after { content: ""; display: block; width: 100%; height: 2px; background: #ffffff55; }
@@ -102,7 +102,7 @@
 #m-spotlight-section .m-hero-actions :is(a, button) { min-width: 0; min-height: 44px; padding-inline: 5px; border-radius: 999px; box-shadow: none; }
 #m-spotlight-play-btn { order: -1; }
 .m-hero-navigation { display: flex; align-items: center; gap: 8px; margin-top: 24px; width: 100%; }
-.m-hero-navigation button { min-width: 38px; min-height: 38px; border: 1px solid var(--hero-border); border-radius: 8px; color: #eee; background: #11131c80; font: inherit; cursor: pointer; }
+.m-hero-navigation button { min-width: 38px; min-height: 38px; border: 1px solid var(--hero-border); border-radius: 8px; color: #eee; background: #090D1680; font: inherit; cursor: pointer; }
 .m-hero-navigation :is(#m-hero-prev,#m-hero-next) { font-size: 24px; }
 #m-spotlight-section .m-hero-progress { position: absolute; inset: auto 0 0; height: 2px; margin: 0; background: none; }
 #m-spotlight-progress { background: linear-gradient(90deg, #E50914, #FBBF24); }
@@ -117,7 +117,7 @@
 @media (max-width: 760px) {
   #home-hero .hero-layout { min-height: 570px; height: auto; }
   #home-hero .hero-artwork-image { object-position: center top; }
-  #home-hero .hero-bg-container::after { background: linear-gradient(0deg,#11131c 0%,#11131ce8 31%,#11131c66 64%,transparent); }
+  #home-hero .hero-bg-container::after { background: linear-gradient(0deg,#090D16 0%,#090D16e8 31%,#090D1666 64%,transparent); }
   #home-hero .hero-main-content { padding: 235px 20px 86px; }
   #home-hero #hero-content-deck { width: 100%; }
   #home-hero h1 { font-size: 34px; }

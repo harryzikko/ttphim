@@ -7,7 +7,7 @@
 .comment-emoji-trigger:hover { background: #343744; }
 .comment-emoji-picker {
   position: fixed; z-index: 120; box-sizing: border-box; padding: 12px;
-  border: 1px solid #ffffff29; border-radius: 16px; background: #1d1f29; color: #e1e1ef;
+  border: 1px solid #ffffff29; border-radius: 16px; background: #1B2236; color: #e1e1ef;
   box-shadow: 0 16px 50px #0009; overflow: auto; overscroll-behavior: contain; font-family: inherit;
 }
 .comment-emoji-picker[hidden] { display: none !important; }
@@ -21,7 +21,7 @@
   flex: 1; white-space: nowrap; min-height: 44px; padding: 6px; border: 0; border-radius: 8px;
   background: transparent; color: #bbb; font: inherit; font-size: 12px; cursor: pointer;
 }
-.comment-emoji-tabs button[aria-selected=true] { background: #e5091429; color: #ffb4aa; font-weight: 700; }
+.comment-emoji-tabs button[aria-selected=true] { background: #e5091429; color: #FBBF24; font-weight: 700; }
 .comment-emoji-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 4px; }
 .comment-emoji-option {
   display: flex; align-items: center; justify-content: center; min-height: 44px; border: 0;
@@ -29,5 +29,5 @@
 }
 .comment-emoji-option:hover, .comment-emoji-heading button:hover { background: #ffffff14; }
 .comment-emoji-picker :focus-visible, .comment-emoji-trigger:focus-visible { outline: 2px solid #7df4ff; outline-offset: -2px; }
-.comment-emoji-status { margin: 8px 0 0; min-height: 0; font-size: 12px; color: #ffb4aa; }
+.comment-emoji-status { margin: 8px 0 0; min-height: 0; font-size: 12px; color: #FBBF24; }
 .comment-emoji-status:empty { display: none; }
