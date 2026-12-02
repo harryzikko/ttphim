@@ -1,0 +1,432 @@
+/* ==========================================================================
+   CineViet — Winter Holiday Edition (Stitch Design System Layer)
+   Deep Midnight Winter Surfaces (#090D16 / #0E1320) + Frosted Ice Glass
+   + Christmas Crimson (#E50914) + Champagne Gold (#FBBF24) + Pine (#10B981)
+   ========================================================================== */
+
+:root {
+  --cv-winter-night: #090D16;
+  --cv-winter-midnight: #0E1320;
+  --cv-frost-low: #151B2B;
+  --cv-frost-elevated: #1B2236;
+  --cv-frost-modal: #242C44;
+  --cv-frost-border: rgba(224, 242, 254, 0.12);
+  --cv-frost-border-hover: rgba(224, 242, 254, 0.28);
+  --cv-crimson: #E50914;
+  --cv-crimson-deep: #B91C1C;
+  --cv-crimson-highlight: #FCA5A5;
+  --cv-gold: #FBBF24;
+  --cv-amber: #F59E0B;
+  --cv-pine: #10B981;
+  --cv-pine-deep: #065F46;
+  --cv-frost-cyan: #38BDF8;
+  --cv-frost-ice: #E0F2FE;
+  --cv-text-primary: #F8FAFC;
+  --cv-text-secondary: #CBD5E1;
+  --cv-text-muted: #94A3B8;
+}
+
+/* 1. Winter Night Canvas & Frosted Tonal Layering */
+html.dark,
+body {
+  background-color: var(--cv-winter-night) !important;
+  color: var(--cv-text-primary);
+}
+
+main,
+.bg-background,
+.bg-surface,
+.bg-surface-base {
+  background-color: var(--cv-winter-night) !important;
+}
+
+.bg-surface-dim,
+.bg-surface-container-lowest {
+  background-color: var(--cv-winter-midnight) !important;
+}
+
+.bg-surface-container-low,
+.bg-surface-card {
+  background-color: var(--cv-frost-low) !important;
+}
+
+.bg-surface-container {
+  background-color: var(--cv-frost-elevated) !important;
+}
+
+.bg-surface-container-high,
+.bg-surface-container-highest,
+.bg-surface-elevated {
+  background-color: var(--cv-frost-modal) !important;
+}
+
+/* Selection highlight */
+::selection {
+  background-color: var(--cv-crimson);
+  color: #ffffff;
+}
+
+/* 2. Global Festive Header (80px Fixed Frost-Glass Bar + String-Light Hairline) */
+header.fixed,
+.site-header,
+.mobile-app-header {
+  background: rgba(9, 13, 22, 0.86) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid var(--cv-frost-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.cv-string-light-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  z-index: 60;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.45) 0%,
+    rgba(251, 191, 36, 0.78) 25%,
+    rgba(229, 9, 20, 0.68) 50%,
+    rgba(251, 191, 36, 0.78) 75%,
+    rgba(56, 189, 248, 0.45) 100%
+  );
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+
+/* Minimalist Santa Hat perched delicately on CINEVIET brand mark */
+.cv-brand-festive {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cv-santa-hat {
+  width: 18px;
+  height: 18px;
+  margin-right: -8px;
+  margin-top: -16px;
+  z-index: 2;
+  pointer-events: none;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+  transform: rotate(-10deg);
+}
+
+@media (max-width: 640px) {
+  .cv-santa-hat {
+    width: 15px;
+    height: 15px;
+    margin-right: -7px;
+    margin-top: -13px;
+  }
+}
+
+/* Frosted Dropdown Popovers & Glass Panels */
+#nav-dropdown-category > div > div,
+#nav-dropdown-country > div > div,
+#user-dropdown-menu,
+#notifications-dropdown,
+.cv-frost-panel,
+#watch-party-modal #party-modal-card,
+#right-rail-card,
+#episode-selector > div,
+#detail-comment-card,
+#watch-community,
+#watch-film-info,
+#watch-source-actions,
+#catalog-filter-panel,
+#short-player-section,
+#modal-create-user > div,
+#modal-user-activity > div,
+#modal-add-bot-account > div {
+  border: 1px solid var(--cv-frost-border) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(224, 242, 254, 0.08);
+}
+
+/* Header Nav Links & Dropdown Hovers */
+header.fixed nav a:hover,
+header.fixed nav button:hover {
+  color: var(--cv-frost-ice) !important;
+}
+
+header.fixed nav a[class*="bg-surface-container"],
+header.fixed nav a.is-active {
+  background: rgba(27, 34, 54, 0.9) !important;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  color: var(--cv-text-primary) !important;
+  box-shadow: inset 0 -2px 0 var(--cv-crimson);
+}
+
+/* Search Pill Frost Border */
+.header-right-cluster .relative.hidden.md\:flex input,
+header .relative.hidden.md\:flex input,
+#catalog-search-input,
+#short-search-input {
+  background-color: rgba(27, 34, 54, 0.85) !important;
+  border: 1px solid var(--cv-frost-border) !important;
+  color: var(--cv-text-primary) !important;
+}
+
+.header-right-cluster .relative.hidden.md\:flex input:focus,
+header .relative.hidden.md\:flex input:focus,
+#catalog-search-input:focus,
+#short-search-input:focus {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  background-color: var(--cv-frost-modal) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14) !important;
+}
+
+/* Notification Bell & Unread Badge */
+#notif-unread-count,
+#badge-donations-count {
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.7);
+}
+
+/* 3. Ambient Drifting Snowfall Layer (Non-intrusive, pauses in player & lights-off) */
+#cv-winter-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.cv-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.65) 65%, transparent 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: cvSnowfall var(--snow-dur, 14s) linear var(--snow-delay, 0s) infinite;
+}
+
+@keyframes cvSnowfall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.28);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.28);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 28px), 105vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Protect Video Playback, Lights-Off Mode, Fullscreen & Reduced Motion */
+body.cinema-lights-active #cv-winter-snow,
+body.editorial-admin #cv-winter-snow,
+:fullscreen #cv-winter-snow {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cv-winter-snow {
+    display: none !important;
+  }
+  .cv-snowflake {
+    animation: none !important;
+  }
+}
+
+/* Keep primary video player above ambient snow */
+#primary-player-column,
+#player-viewport,
+#m-player-wrapper,
+#short-player-section {
+  position: relative;
+  z-index: 35;
+}
+
+/* 4. Winter Premiere Hero Bokeh & Frost Enhancements */
+#home-hero::after {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: 18%;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, rgba(229, 9, 20, 0.06) 45%, transparent 72%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#home-hero #hero-play-btn,
+#detail-action-deck > a:first-child,
+#m-spotlight-play-btn {
+  background: linear-gradient(135deg, #E50914 0%, #B91C1C 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.52) !important;
+  box-shadow: 0 6px 26px rgba(229, 9, 20, 0.48), 0 0 18px rgba(251, 191, 36, 0.2) !important;
+  color: #ffffff !important;
+}
+
+#home-hero #hero-play-btn:hover,
+#detail-action-deck > a:first-child:hover {
+  filter: brightness(1.08);
+  border-color: rgba(251, 191, 36, 0.8) !important;
+}
+
+#home-hero #hero-favorite-btn,
+#home-hero #hero-info-btn,
+#home-hero .hero-carousel-controls > button,
+#detail-favorite-btn,
+#detail-download-btn {
+  background: rgba(27, 34, 54, 0.8) !important;
+  border: 1px solid var(--cv-frost-border) !important;
+  backdrop-filter: blur(12px);
+}
+
+#home-hero #hero-favorite-btn:hover,
+#home-hero #hero-info-btn:hover,
+#home-hero .hero-carousel-controls > button:hover {
+  background: var(--cv-frost-modal) !important;
+  border-color: var(--cv-frost-border-hover) !important;
+}
+
+/* 5. Holiday Quick Genre Rail & Category Pills */
+#quick-genre-rail a,
+#m-quick-pills button,
+#m-quick-pills a,
+.filter-type-btn:not(.active) {
+  background-color: var(--cv-frost-low) !important;
+  border: 1px solid var(--cv-frost-border) !important;
+  color: var(--cv-text-secondary) !important;
+}
+
+#quick-genre-rail a:first-child,
+.filter-type-btn.active {
+  background: linear-gradient(135deg, #E50914 0%, #B91C1C 100%) !important;
+  border-color: rgba(251, 191, 36, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(229, 9, 20, 0.35) !important;
+}
+
+#quick-genre-rail a:hover,
+.filter-type-btn:not(.active):hover {
+  background-color: var(--cv-frost-modal) !important;
+  border-color: var(--cv-frost-border-hover) !important;
+  color: var(--cv-text-primary) !important;
+}
+
+#quick-genre-rail a[href="/short-phim"] {
+  color: var(--cv-gold) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+#quick-genre-rail a.cv-holiday-pill {
+  color: #A7F3D0 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.45) 0%, rgba(21, 27, 43, 0.92) 100%) !important;
+}
+
+#quick-genre-rail a.cv-holiday-pill:hover {
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  color: #FDE68A !important;
+}
+
+/* 6. Frosted Poster Cards, Continue Watching & Badges */
+.movie-card,
+.cinema-card,
+.continue-card,
+.group.relative.rounded-xl.overflow-hidden.bg-surface-container {
+  background-color: var(--cv-frost-low) !important;
+  border: 1px solid var(--cv-frost-border) !important;
+}
+
+.movie-card:hover,
+.cinema-card:hover,
+.continue-card:hover,
+.group.relative.rounded-xl.overflow-hidden.bg-surface-container:hover {
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  box-shadow: 0 22px 42px -12px rgba(0, 0, 0, 0.92),
+              0 0 24px -4px rgba(251, 191, 36, 0.22),
+              0 0 0 1px rgba(224, 242, 254, 0.22) !important;
+}
+
+.movie-card:hover h3,
+.group.relative.rounded-xl.overflow-hidden.bg-surface-container:hover h3 {
+  color: var(--cv-gold) !important;
+}
+
+/* Progress bars in Continue Watching */
+.cw-progress-fill,
+#rail-continue-watching [class*="bg-primary-container"],
+#m-rail-continue [class*="bg-primary-container"] {
+  background: linear-gradient(90deg, #E50914 0%, #F59E0B 60%, #FBBF24 100%) !important;
+}
+
+/* 7. Holiday Promo Banner (#home-cinema-promo) */
+#home-cinema-promo {
+  background: linear-gradient(135deg, var(--cv-frost-elevated) 0%, var(--cv-winter-midnight) 55%, rgba(185, 28, 28, 0.28) 100%) !important;
+  border: 1px solid var(--cv-frost-border) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+#home-cinema-promo .cv-holiday-promo-badge {
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  color: var(--cv-gold);
+}
+
+/* 8. Detail, Watch, Watch Party & Short Phim Frost Polish */
+#top-watch-bar {
+  background: rgba(14, 19, 32, 0.92) !important;
+  border-bottom: 1px solid var(--cv-frost-border) !important;
+  backdrop-filter: blur(18px);
+}
+
+#btn-watch-party {
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+}
+
+#btn-watch-party #party-btn-badge,
+#tab-party-live-badge {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: var(--cv-frost-cyan) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+#short-player-section .aspect-\[9\/16\] {
+  border: 1.5px solid rgba(251, 191, 36, 0.32) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 32px rgba(251, 191, 36, 0.12) !important;
+}
+
+/* 9. Auth, TV-Auth, Library, Account, Download & Donate Pages */
+body.cv-donate-page,
+.cv-donate-page main {
+  background-color: var(--cv-winter-night);
+}
+
+.cv-donate-page .site-header {
+  padding-top: 2px;
+}
+
+.tv-focused {
+  outline: 3px solid var(--cv-gold) !important;
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.45), 0 0 12px rgba(229, 9, 20, 0.65) !important;
+}
+
+/* 10. Mobile Bottom App Bar Frost Styling */
+.mobile-app-nav {
+  background: rgba(9, 13, 22, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-top: 1px solid var(--cv-frost-border) !important;
+}
+
+.mobile-app-nav a.active,
+.mobile-app-nav button.active {
+  color: var(--cv-gold) !important;
+}
