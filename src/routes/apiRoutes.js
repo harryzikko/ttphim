@@ -2677,18 +2677,12 @@ router.post('/admin/popunder-ads', async (req, res) => {
 
 
 const defaultAppUpdate = {
-
   enabled: true,
-
-  latest_version: '1.0.7',
-
-  latest_build: 8,
-
+  latest_version: '1.0.9',
+  latest_build: 10,
   force_update: false,
-
-  title: 'Bản Cập Nhật CineViet 1.0.7 (Build 8)',
-
-  release_notes: '• Cập nhật phiên bản mới v1.0.7 (Build 8) cho Android Mobile, iOS, Android TV, Windows, Linux, macOS, webOS TV\n• Nâng cấp chính sách giữ phiên đăng nhập: App giữ đăng nhập vĩnh viễn cho đến khi gỡ cài đặt hoặc tự đăng xuất\n• Chống đẩy phiên chéo giữa trình duyệt Web (48h) và ứng dụng Mobile/TV/Desktop\n• Tự động gia hạn và nâng cấp phiên cũ khi mở ứng dụng, không đăng xuất oan khi mạng chập chờn\n• Tối ưu lưu trữ Cookie & WebView cho Windows, Linux AppImage và macOS',
+  title: 'Bản Cập Nhật CineViet 1.0.9 (Build 10)',
+  release_notes: '• Nâng cấp giao diện Winter Holiday Edition (Giáng Sinh & Mùa Lễ Hội) đồng bộ trên Mobile iOS/Android, Android TV, LG webOS TV và Desktop Windows/macOS/Linux\n• Tối ưu chế độ Tắt đèn rạp trên trình phát video\n• Tinh chỉnh hiệu năng tải danh mục phim, Short Phim và đồng bộ đa thiết bị',
 
   apk_mobile_url: '/downloads/CineViet-Mobile-release.apk',
 

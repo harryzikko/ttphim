@@ -1,8 +1,8 @@
 {
   "name": "cineviet-webos-tv",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "private": true,
-  "description": "CineViet LG webOS Smart TV App (Nocturne Cinema UI)",
+  "description": "CineViet LG webOS Smart TV App (Winter Holiday Cinema Edition)",
   "scripts": {
     "package": "node package.cjs"
   },
