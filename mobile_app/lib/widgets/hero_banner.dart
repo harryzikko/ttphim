@@ -139,7 +139,7 @@ class _HeroBannerState extends State<HeroBanner> {
                       if (isLandscape)
                         Positioned.fill(
                           child: Container(
-                            color: const Color(0xFF0B0D13).withOpacity(0.45),
+                            color: const Color(0xFF090D16).withOpacity(0.45),
                           ),
                         ),
 
@@ -162,16 +162,16 @@ class _HeroBannerState extends State<HeroBanner> {
 
                       // 3. Multi-gradient Scrim Overlays (Cinema Lighting)
                       if (isLandscape) ...[
-                        // Left-to-Right Horizontal Scrim: dark black on the left for text contrast, fading across artwork
+                        // Left-to-Right Horizontal Scrim: midnight on the left for text contrast, fading across artwork
                         Positioned.fill(
                           child: Container(
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  Color(0xFF0B0D13),
-                                  Color(0xF00B0D13),
-                                  Color(0xAA0B0D13),
-                                  Color(0x330B0D13),
+                                  Color(0xFF090D16),
+                                  Color(0xF0090D16),
+                                  Color(0xAA090D16),
+                                  Color(0x33090D16),
                                   Colors.transparent,
                                 ],
                                 stops: [0.0, 0.32, 0.54, 0.78, 1.0],
@@ -187,9 +187,9 @@ class _HeroBannerState extends State<HeroBanner> {
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  Color(0xFF0B0D13),
-                                  Color(0xD90B0D13),
-                                  Color(0x440B0D13),
+                                  Color(0xFF090D16),
+                                  Color(0xD9090D16),
+                                  Color(0x44090D16),
                                   Colors.transparent,
                                 ],
                                 stops: [0.0, 0.20, 0.45, 0.75],
@@ -209,7 +209,7 @@ class _HeroBannerState extends State<HeroBanner> {
                                   Colors.transparent,
                                   Colors.transparent,
                                   Colors.black.withOpacity(0.45),
-                                  const Color(0xFF0B0D13),
+                                  const Color(0xFF090D16),
                                 ],
                                 stops: const [0.0, 0.35, 0.70, 1.0],
                                 begin: Alignment.topCenter,
@@ -230,7 +230,7 @@ class _HeroBannerState extends State<HeroBanner> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF0B0D13).withOpacity(0.65),
+                                const Color(0xFF090D16).withOpacity(0.68),
                                 Colors.transparent,
                               ],
                               begin: Alignment.topCenter,
@@ -255,20 +255,24 @@ class _HeroBannerState extends State<HeroBanner> {
                               Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                                     decoration: BoxDecoration(
-                                      color: AppTheme.primary,
-                                      borderRadius: BorderRadius.circular(4),
+                                      gradient: AppTheme.primaryGradient,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: AppTheme.gold.withOpacity(0.55),
+                                        width: 0.8,
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
                                           color: AppTheme.primary.withOpacity(0.5),
-                                          blurRadius: 6,
+                                          blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
                                       ],
                                     ),
                                     child: const Text(
-                                      'PHIM NỔI BẬT',
+                                      'PHIM NỔI BẬT · MÙA LỄ HỘI',
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 10,
@@ -338,12 +342,12 @@ class _HeroBannerState extends State<HeroBanner> {
                               Row(
                                 children: [
                                   if (movie.voteAverage > 0) ...[
-                                    const Icon(Icons.star_rounded, color: Color(0xFFFFB800), size: 16),
+                                    const Icon(Icons.star_rounded, color: AppTheme.gold, size: 16),
                                     const SizedBox(width: 4),
                                     Text(
                                       movie.voteAverage.toStringAsFixed(1),
                                       style: const TextStyle(
-                                        color: Color(0xFFFFB800),
+                                        color: AppTheme.gold,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -408,22 +412,25 @@ class _HeroBannerState extends State<HeroBanner> {
                                 children: [
                                   ElevatedButton.icon(
                                     onPressed: () => _navigateToDetail(context, movie),
-                                    icon: const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 22),
+                                    icon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
                                     label: const Text(
-                                      'PHÁT',
+                                      'XEM NGAY',
                                       style: TextStyle(
-                                        color: Colors.black,
+                                        color: Colors.white,
                                         fontWeight: FontWeight.w900,
                                         letterSpacing: 0.8,
                                         fontSize: 14,
                                       ),
                                     ),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.white,
-                                      foregroundColor: Colors.black,
+                                      backgroundColor: AppTheme.primary,
+                                      foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                                      elevation: 4,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(999),
+                                        side: BorderSide(color: AppTheme.gold.withOpacity(0.65), width: 1),
+                                      ),
+                                      elevation: 6,
                                     ),
                                   ),
                                   const SizedBox(width: 12),

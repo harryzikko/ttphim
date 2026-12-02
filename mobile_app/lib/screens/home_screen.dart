@@ -6,6 +6,7 @@ import '../services/session_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/continue_watching_rail.dart';
 import '../widgets/hero_banner.dart';
+import '../widgets/holiday_chrome.dart';
 import '../widgets/movie_rail.dart';
 import '../widgets/top10_reel.dart';
 import 'search_screen.dart';
@@ -115,39 +116,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
+        backgroundColor: AppTheme.background.withOpacity(0.88),
         titleSpacing: 16,
-        title: RichText(
-          text: TextSpan(
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.2,
-            ),
-            children: [
-              const TextSpan(
-                text: 'CINE',
-                style: TextStyle(
-                  color: Colors.white,
-                ),
-              ),
-              TextSpan(
-                text: 'VIET',
-                style: TextStyle(
-                  color: AppTheme.primary,
-                  shadows: [
-                    Shadow(
-                      color: AppTheme.primary.withOpacity(0.5),
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        title: const FestiveBrandLogo(fontSize: 22),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: HolidayStringLightBar(height: 2),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search_rounded, color: Colors.white, size: 24),
+            icon: const Icon(Icons.search_rounded, color: AppTheme.textPrimary, size: 24),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SearchScreen()),
@@ -168,11 +146,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             )
-          : RefreshIndicator(
-              color: AppTheme.primary,
-              backgroundColor: AppTheme.surface,
-              onRefresh: _loadAllContent,
-              child: ListView(
+          : Stack(
+              children: [
+                const WinterBackdropGlow(),
+                RefreshIndicator(
+                  color: AppTheme.gold,
+                  backgroundColor: AppTheme.card,
+                  onRefresh: _loadAllContent,
+                  child: ListView(
                 physics: const BouncingScrollPhysics(),
                 children: [
                   // Spotlight Hero Banner (Đồng bộ 100% phim nổi bật ghim từ Website)
@@ -258,6 +239,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 36),
                 ],
               ),
+                ),
+              ],
             ),
     );
   }

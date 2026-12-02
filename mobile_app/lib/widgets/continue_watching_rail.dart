@@ -75,7 +75,7 @@ class _ContinueWatchingRailState extends State<ContinueWatchingRail> {
       SnackBar(
         content: Text('Đang mở ${item.movieName} - ${item.episodeName}...'),
         duration: const Duration(seconds: 1),
-        backgroundColor: const Color(0xFF1E2230),
+        backgroundColor: const Color(0xFF1B2236),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -163,7 +163,7 @@ class _ContinueWatchingRailState extends State<ContinueWatchingRail> {
             ],
           ),
           duration: const Duration(seconds: 2),
-          backgroundColor: const Color(0xFF232838),
+          backgroundColor: const Color(0xFF1B2236),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
@@ -180,7 +180,7 @@ class _ContinueWatchingRailState extends State<ContinueWatchingRail> {
   void _showOptionsModal(BuildContext context, WatchHistoryItem item) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -417,7 +417,7 @@ class _ContinueWatchingRailState extends State<ContinueWatchingRail> {
                                   fit: BoxFit.cover,
                                   memCacheWidth: 460,
                                   placeholder: (_, __) => Container(
-                                    color: const Color(0xFF1B1F2D),
+                                    color: const Color(0xFF151B2B),
                                   ),
                                   errorWidget: (_, __, ___) => Container(
                                     color: AppTheme.card,

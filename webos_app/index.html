@@ -9,7 +9,7 @@
     html, body {
       width: 1920px;
       height: 1080px;
-      background: #0B0D13;
+      background: #090D16;
       color: #F8FAFC;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -22,17 +22,39 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 42%, rgba(229, 9, 20, 0.16), #0B0D13 62%);
+      background: radial-gradient(circle at 50% 38%, rgba(229, 9, 20, 0.18), rgba(251, 191, 36, 0.08) 34%, #090D16 66%);
+    }
+    .splash::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #10B981 0%, #FBBF24 33%, #E50914 66%, #38BDF8 100%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
     }
     .logo {
-      font-size: 72px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-size: 76px;
       font-weight: 900;
       letter-spacing: -1.5px;
       margin-bottom: 18px;
     }
+    .logo-hat {
+      position: absolute;
+      top: -26px;
+      left: -20px;
+      width: 56px;
+      height: 56px;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
     .logo span { color: #E50914; }
     .subtitle {
-      color: #94A3B8;
+      color: #CBD5E1;
       font-size: 24px;
       margin-bottom: 42px;
     }
@@ -40,8 +62,9 @@
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.12);
+      border: 4px solid rgba(224, 242, 254, 0.14);
       border-top-color: #E50914;
+      border-right-color: #FBBF24;
       animation: spin 0.9s linear infinite;
     }
     .error-box {
@@ -60,17 +83,17 @@
       display: inline-block;
       padding: 16px 38px;
       border-radius: 999px;
-      background: #E50914;
+      background: linear-gradient(135deg, #E50914 0%, #B91C1C 100%);
       color: #FFFFFF;
       font-size: 22px;
       font-weight: 700;
-      border: 3px solid rgba(255, 255, 255, 0.85);
+      border: 2.5px solid rgba(251, 191, 36, 0.72);
       cursor: pointer;
     }
     .btn:focus {
       outline: none;
-      border-color: #FFFFFF;
-      box-shadow: 0 0 26px rgba(229, 9, 20, 0.65);
+      border-color: #FBBF24;
+      box-shadow: 0 0 28px rgba(229, 9, 20, 0.68), 0 0 0 2px #FBBF24;
     }
     @keyframes spin {
       to { transform: rotate(360deg); }
@@ -79,8 +102,15 @@
 </head>
 <body>
   <div class="splash">
-    <div class="logo">Cine<span>Viet</span></div>
-    <div class="subtitle" id="status-text">Đang kết nối rạp phim Smart TV…</div>
+    <div class="logo">
+      <svg class="logo-hat" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 15C5 9 11 5 17 7C19 8 20 10 20 12L5 16Z" fill="#E50914"/>
+        <circle cx="19.5" cy="11.5" r="2.2" fill="#F8FAFC"/>
+        <rect x="3" y="14.5" width="15" height="3.2" rx="1.6" fill="#F8FAFC"/>
+      </svg>
+      Cine<span>Viet</span>
+    </div>
+    <div class="subtitle" id="status-text">Phiên Bản Mùa Đông • Đang kết nối Smart TV…</div>
     <div class="spinner" id="spinner"></div>
     <div class="error-box" id="error-box">
       <div class="error-msg" id="error-msg">Không kết nối được tới máy chủ CineViet. Vui lòng kiểm tra kết nối mạng trên TV.</div>

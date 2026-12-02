@@ -58,12 +58,12 @@ fun TvRankingCard(
                 .fillMaxWidth()
                 .height(235.dp)
                 .background(
-                    color = TvSurfaceContainer,
+                    color = TvSurfaceLow,
                     shape = RoundedCornerShape(12.dp)
                 )
                 .border(
                     width = if (isFocused) 2.5.dp else 1.dp,
-                    color = if (isFocused) CineVietRed else Color.White.copy(alpha = 0.08f),
+                    color = if (isFocused) TvGold else TvFrostBorder,
                     shape = RoundedCornerShape(12.dp)
                 )
                 .clip(RoundedCornerShape(12.dp))

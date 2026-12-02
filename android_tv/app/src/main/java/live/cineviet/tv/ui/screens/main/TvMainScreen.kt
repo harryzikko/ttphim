@@ -111,14 +111,23 @@ fun TvMainScreen(
                 .width(drawerWidth)
                 .fillMaxHeight()
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(TvSurfaceHigh.copy(alpha = 0.95f), TvSurface.copy(alpha = 0.85f))
+                    Brush.verticalGradient(
+                        listOf(TvSurface.copy(alpha = 0.98f), TvSurfaceLow.copy(alpha = 0.94f))
                     )
                 )
-                .padding(vertical = 24.dp, horizontal = 12.dp)
+                .border(width = 1.dp, color = TvFrostBorder)
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .align(Alignment.TopCenter)
+                    .background(HolidayLightBarGradient)
+            )
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 24.dp, horizontal = 12.dp),
                 horizontalAlignment = if (isDrawerFocused) Alignment.Start else Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -128,14 +137,21 @@ fun TvMainScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (isDrawerFocused) {
-                        // Expanded: Exactly "CineViet" text like website (Cine in White, Viet in Red)
+                        // Expanded: Festive "CineViet" brand with Champagne Gold seasonal dot
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(start = 12.dp, bottom = 28.dp)
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(end = 6.dp)
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(TvGold)
+                            )
                             Text(
                                 text = "Cine",
-                                color = Color.White,
+                                color = TvOnSurface,
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Black
                             )
@@ -179,7 +195,7 @@ fun TvMainScreen(
                         val bgColor by animateColorAsState(
                             targetValue = when {
                                 isItemFocused -> CineVietRed
-                                isSelected -> TvSurfaceHighest
+                                isSelected -> TvSurfaceHigh
                                 else -> Color.Transparent
                             },
                             label = "navBg"
@@ -192,6 +208,11 @@ fun TvMainScreen(
                                 .height(50.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(bgColor)
+                                .border(
+                                    width = if (isItemFocused) 1.5.dp else 0.dp,
+                                    color = if (isItemFocused) TvGold else Color.Transparent,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
                                 .focusable(interactionSource = interactionSource)
                                 .clickable(interactionSource = interactionSource, indication = null) {
                                     selectedTab = tab

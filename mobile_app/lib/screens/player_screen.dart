@@ -329,7 +329,7 @@ class _PlayerScreenState extends State<PlayerScreen>
   void _showSeasonSelector() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -2597,7 +2597,7 @@ class _PlayerScreenState extends State<PlayerScreen>
     int modalChunkTab = _selectedEpisodeTab;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -2787,7 +2787,7 @@ class _PlayerScreenState extends State<PlayerScreen>
   void _showSpeedMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       builder: (ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [0.75, 1.0, 1.25, 1.5, 2.0].map((s) {
@@ -2825,7 +2825,7 @@ class _PlayerScreenState extends State<PlayerScreen>
   void _showSleepTimerDialog() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       builder: (ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [

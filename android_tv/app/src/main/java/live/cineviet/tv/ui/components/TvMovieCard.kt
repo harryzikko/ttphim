@@ -56,12 +56,12 @@ fun TvMovieCard(
                 .fillMaxWidth()
                 .height(230.dp)
                 .background(
-                    color = TvSurfaceContainer,
+                    color = TvSurfaceLow,
                     shape = RoundedCornerShape(10.dp)
                 )
                 .border(
                     width = if (isFocused) 2.5.dp else 1.dp,
-                    color = if (isFocused) CineVietRed else Color.White.copy(alpha = 0.08f),
+                    color = if (isFocused) TvGold else TvFrostBorder,
                     shape = RoundedCornerShape(10.dp)
                 )
                 .clip(RoundedCornerShape(10.dp))

@@ -128,11 +128,19 @@ fun TvUpdateDialog(
                 modifier = Modifier
                     .width(600.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF131722))
-                    .border(2.dp, TvSurfaceHigh, RoundedCornerShape(20.dp))
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .background(TvSurfaceLow)
+                    .border(1.5.dp, TvGold.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(HolidayLightBarGradient)
+                )
+                Column(
+                    modifier = Modifier.padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                 // 1. Badge
                 Box(
                     modifier = Modifier
@@ -179,8 +187,8 @@ fun TvUpdateDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF1B202E))
-                            .border(1.dp, Color(0xFF2A3144), RoundedCornerShape(12.dp))
+                            .background(TvSurfaceContainer)
+                            .border(1.dp, TvFrostBorder, RoundedCornerShape(12.dp))
                             .padding(16.dp)
                     ) {
                         Column {
@@ -345,6 +353,7 @@ fun TvUpdateDialog(
                             )
                         }
                     }
+                }
                 }
             }
         }

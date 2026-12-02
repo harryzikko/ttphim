@@ -35,7 +35,7 @@ class Top10Reel extends StatelessWidget {
                 height: 16,
                 margin: const EdgeInsets.only(right: 8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary,
+                  gradient: AppTheme.festiveGradient,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -95,8 +95,8 @@ class Top10Reel extends StatelessWidget {
                             color: AppTheme.cardElevated,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.09),
-                              width: 0.8,
+                              color: AppTheme.border,
+                              width: 1.0,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -204,7 +204,7 @@ class Top10Reel extends StatelessWidget {
                         bottom: isTablet ? -22.0 : -18.0,
                         child: Stack(
                           children: [
-                            // Metallic / Silver Border Outline
+                            // Ice Frost Border Outline
                             Text(
                               '$rank',
                               style: TextStyle(
@@ -213,17 +213,17 @@ class Top10Reel extends StatelessWidget {
                                 foreground: Paint()
                                   ..style = PaintingStyle.stroke
                                   ..strokeWidth = isTablet ? 5.0 : 4.0
-                                  ..color = const Color(0xFF70778B),
+                                  ..color = AppTheme.frostIce.withOpacity(0.85),
                                 letterSpacing: isTwoDigits ? (isTablet ? -10.0 : -8.0) : -5.0,
                               ),
                             ),
-                            // Dark Charcoal Core Fill with Drop Shadow
+                            // Midnight Winter Core Fill with Drop Shadow
                             Text(
                               '$rank',
                               style: TextStyle(
                                 fontSize: numberFontSize,
                                 fontWeight: FontWeight.w900,
-                                color: const Color(0xFF141722),
+                                color: AppTheme.background,
                                 letterSpacing: isTwoDigits ? (isTablet ? -10.0 : -8.0) : -5.0,
                                 shadows: [
                                   Shadow(

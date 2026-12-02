@@ -3,43 +3,111 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineViet Desktop</title>
+  <title>CineViet Desktop — Winter Holiday Edition</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="shell">
-    <div class="card">
-      <div class="brand">CINE<span>VIET</span></div>
-      <p class="subtitle">Ứng dụng Desktop chính thức (Tauri v2 · Rust)</p>
+  <div class="aurora aurora-red" aria-hidden="true"></div>
+  <div class="aurora aurora-gold" aria-hidden="true"></div>
 
-      <div id="status-pill" class="status-pill">
-        <span class="dot" aria-hidden="true"></span>
-        <span id="status-text">Đang kiểm tra kết nối máy chủ...</span>
-      </div>
+  <div class="snow-layer" aria-hidden="true">
+    <span class="snowflake" style="left:10%;width:5px;height:5px;--dur:14s;--delay:-2s"></span>
+    <span class="snowflake" style="left:23%;width:4px;height:4px;--dur:18s;--delay:-6s"></span>
+    <span class="snowflake snowflake-gold" style="left:38%;width:5px;height:5px;--dur:12s;--delay:-3s"></span>
+    <span class="snowflake" style="left:55%;width:4px;height:4px;--dur:16s;--delay:-9s"></span>
+    <span class="snowflake" style="left:72%;width:5px;height:5px;--dur:19s;--delay:-4s"></span>
+    <span class="snowflake snowflake-gold" style="left:86%;width:4px;height:4px;--dur:13s;--delay:-7s"></span>
+  </div>
 
-      <div class="env-row" role="group" aria-label="Chọn máy chủ">
-        <label class="env-label" for="server-select">Máy chủ:</label>
-        <select id="server-select" class="env-select">
-          <option value="https://cineviet.live" selected>Production (cineviet.live)</option>
-          <option value="http://localhost:3001">Local Dev (localhost:3001)</option>
-        </select>
-      </div>
-
-      <div class="actions">
-        <button id="btn-launch" type="button" class="btn btn-primary">Mở CineViet Ngay</button>
-        <button id="btn-launch-short" type="button" class="btn btn-secondary">Mở Short Phim</button>
-        <button id="btn-retry" type="button" class="btn btn-secondary">Kiểm tra lại</button>
-        <button id="btn-clear-cache" type="button" class="btn btn-secondary">Xóa Cache WebView</button>
-        <button id="btn-check-update" type="button" class="btn btn-secondary">Cập nhật</button>
-      </div>
-
-      <p id="meta-line" class="meta">Đang khởi tạo Rust IPC...</p>
-      <p class="support">
-        Hỗ trợ: <a href="mailto:admin@cineviet.live">admin@cineviet.live</a> ·
-        Telegram: <a href="https://t.me/cinevietlivee" target="_blank" rel="noopener noreferrer">@cinevietlivee</a>
-      </p>
+  <header class="win-bar">
+    <div class="win-bar-left">
+      <span class="win-dot win-dot-red" aria-hidden="true"></span>
+      <span class="win-dot win-dot-gold" aria-hidden="true"></span>
+      <span class="win-dot win-dot-pine" aria-hidden="true"></span>
+      <span class="win-title">CineViet Desktop</span>
     </div>
+    <div class="win-bar-right">
+      <span class="win-badge">Tauri v2 · Rust</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="card holiday-card">
+      <div class="card-inner">
+        <div class="brand-wrap">
+          <div class="brand" aria-label="CineViet">
+            <svg class="santa-hat" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 15C5 9 11 5 17 7C19 8 20 10 20 12L5 16Z" fill="#E50914" />
+              <circle cx="19.5" cy="11.5" r="2.2" fill="#F8FAFC" />
+              <rect x="3" y="14.5" width="15" height="3.2" rx="1.6" fill="#F8FAFC" />
+            </svg>
+            <span class="brand-cine">CINE</span><span class="brand-viet">VIET</span>
+          </div>
+          <p class="subtitle">Ứng dụng Desktop Chính Thức • Winter Holiday Edition</p>
+        </div>
+
+        <div class="pill-wrap">
+          <div id="status-pill" class="status-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="status-text">Đang kiểm tra kết nối máy chủ...</span>
+          </div>
+        </div>
+
+        <div class="env-block">
+          <span class="env-label">Máy chủ kết nối</span>
+          <div class="server-toggle" role="radiogroup" aria-label="Chọn máy chủ">
+            <button id="srv-prod" type="button" class="srv-btn active" data-origin="https://cineviet.live">Production (cineviet.live)</button>
+            <button id="srv-dev" type="button" class="srv-btn" data-origin="http://localhost:3001">Local Dev (localhost:3001)</button>
+          </div>
+          <select id="server-select" class="sr-only" aria-hidden="true" tabindex="-1">
+            <option value="https://cineviet.live" selected>Production (cineviet.live)</option>
+            <option value="http://localhost:3001">Local Dev (localhost:3001)</option>
+          </select>
+        </div>
+
+        <div class="primary-actions">
+          <button id="btn-launch" type="button" class="btn btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span>Mở CineViet Ngay</span>
+          </button>
+          <button id="btn-launch-short" type="button" class="btn btn-secondary btn-short">
+            <svg class="btn-ico icon-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></svg>
+            <span>Mở Short Phim</span>
+          </button>
+        </div>
+
+        <div class="utility-actions">
+          <button id="btn-retry" type="button" class="btn btn-utility">
+            <svg class="btn-ico icon-cyan" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Kiểm tra lại</span>
+          </button>
+          <button id="btn-clear-cache" type="button" class="btn btn-utility">
+            <svg class="btn-ico icon-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.36 2.72 20.78 4.14l-1.42 1.42-1.41-1.42 1.41-1.42zM14 5.5 16.5 8l-6 6H8v-2.5l6-6zm-9 12.5h14v2H5v-2z"/></svg>
+            <span>Xóa Cache WebView</span>
+          </button>
+          <button id="btn-check-update" type="button" class="btn btn-utility">
+            <svg class="btn-ico icon-pine" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z"/></svg>
+            <span>Cập nhật</span>
+          </button>
+        </div>
+
+        <footer class="card-footer">
+          <p id="meta-line" class="meta">Đang khởi tạo Rust IPC...</p>
+          <p class="support">
+            Hỗ trợ: <a href="mailto:admin@cineviet.live">admin@cineviet.live</a> ·
+            Telegram: <a href="https://t.me/cinevietlivee" target="_blank" rel="noopener noreferrer">@cinevietlivee</a>
+          </p>
+        </footer>
+      </div>
+    </section>
   </main>
+
+  <footer class="shortcut-bar" aria-label="Phím tắt nhanh">
+    <span><kbd>Ctrl/Cmd+Shift+H</kbd> Trang chủ</span>
+    <span><kbd>Ctrl/Cmd+Shift+S</kbd> Short Phim</span>
+    <span><kbd>F11</kbd> Toàn màn hình</span>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>

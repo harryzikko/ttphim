@@ -91,12 +91,12 @@ class _UpdateDialogState extends State<UpdateDialog> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 420),
         decoration: BoxDecoration(
-          color: const Color(0xFF10131E),
+          color: const Color(0xFF151B2B),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0x44FF5722), width: 1.5),
+          border: Border.all(color: const Color(0x55FBBF24), width: 1.5),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x33FF5722),
+              color: Color(0x33E50914),
               blurRadius: 32,
               spreadRadius: 2,
               offset: Offset(0, 8),
@@ -114,12 +114,20 @@ class _UpdateDialogState extends State<UpdateDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Container(
+                height: 2,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF10B981), Color(0xFFFBBF24), Color(0xFFE50914), Color(0xFF38BDF8)],
+                  ),
+                ),
+              ),
               // Header with glowing icon
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF1E2638), Color(0xFF131826)],
+                    colors: [Color(0xFF1B2236), Color(0xFF151B2B)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -131,14 +139,14 @@ class _UpdateDialogState extends State<UpdateDialog> {
                       height: 48,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFF5722), Color(0xFFFF9800)],
+                          colors: [Color(0xFFE50914), Color(0xFFF59E0B)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x55FF5722),
+                            color: Color(0x55E50914),
                             blurRadius: 12,
                             offset: Offset(0, 3),
                           ),
@@ -176,19 +184,19 @@ class _UpdateDialogState extends State<UpdateDialog> {
                               ),
                               const Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 6),
-                                child: Icon(Icons.arrow_forward_rounded, color: Color(0xFFFF9800), size: 12),
+                                child: Icon(Icons.arrow_forward_rounded, color: Color(0xFFFBBF24), size: 12),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0x33FF5722),
+                                  color: const Color(0x33FBBF24),
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0x88FF5722), width: 1),
+                                  border: Border.all(color: const Color(0x88FBBF24), width: 1),
                                 ),
                                 child: Text(
                                   'v${info.latestVersion}',
                                   style: const TextStyle(
-                                    color: Color(0xFFFF9800),
+                                    color: Color(0xFFFBBF24),
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -230,9 +238,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                       constraints: const BoxConstraints(maxHeight: 140),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF090B12),
+                        color: const Color(0xFF090D16),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withOpacity(0.06)),
+                        border: Border.all(color: const Color(0x1FE0F2FE)),
                       ),
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
@@ -359,12 +367,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
                             child: Container(
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFFFF5722), Color(0xFFFF9800)],
+                                  colors: [Color(0xFFE50914), Color(0xFFB91C1C)],
                                 ),
                                 borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0x99FBBF24), width: 1),
                                 boxShadow: const [
                                   BoxShadow(
-                                    color: Color(0x66FF5722),
+                                    color: Color(0x66E50914),
                                     blurRadius: 12,
                                     offset: Offset(0, 3),
                                   ),

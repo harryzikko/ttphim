@@ -709,10 +709,11 @@ fun TvSpotlightHero(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // CineViet Red Spotlight Badge
+                // Winter Holiday Spotlight Badge
                 Box(
                     modifier = Modifier
                         .background(CineVietRed, RoundedCornerShape(20.dp))
+                        .border(1.dp, TvGold.copy(alpha = 0.65f), RoundedCornerShape(20.dp))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -720,11 +721,11 @@ fun TvSpotlightHero(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(Color.White)
+                                .background(TvGold)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "NỔI BẬT #${currentIndex + 1}",
+                            text = "NỔI BẬT · MÙA LỄ HỘI #${currentIndex + 1}",
                             color = Color.White,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Black,

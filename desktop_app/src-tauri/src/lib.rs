@@ -577,7 +577,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .min_inner_size(960.0, 600.0)
         .center()
         .theme(Some(tauri::Theme::Dark))
-        .background_color(tauri::window::Color(11, 13, 19, 255))
+        .background_color(tauri::window::Color(9, 13, 22, 255))
         .initialization_script("window.__CINEVIET_DESKTOP__ = true;");
 
     #[cfg(any(target_os = "windows", target_os = "linux"))]

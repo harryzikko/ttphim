@@ -153,7 +153,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   void _showSeasonSelector() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141722),
+      backgroundColor: const Color(0xFF151B2B),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -302,8 +302,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       gradient: LinearGradient(
                         colors: [
                           Color(0x66000000),
-                          Color(0x990B0D13),
-                          Color(0xFF0B0D13),
+                          Color(0x99090D16),
+                          Color(0xFF090D16),
                         ],
                         stops: [0.0, 0.7, 1.0],
                         begin: Alignment.topCenter,

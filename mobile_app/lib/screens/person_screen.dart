@@ -148,7 +148,7 @@ class _PersonScreenState extends State<PersonScreen> {
                                 child: CachedNetworkImage(
                                   imageUrl: _avatarUrl,
                                   fit: BoxFit.cover,
-                                  placeholder: (_, __) => Container(color: const Color(0xFF1F2330)),
+                                  placeholder: (_, __) => Container(color: const Color(0xFF1B2236)),
                                   errorWidget: (_, __, ___) => const Icon(Icons.person, color: Colors.white54, size: 40),
                                 ),
                               ),

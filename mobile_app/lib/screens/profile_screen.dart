@@ -95,7 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF1E2330),
+          backgroundColor: const Color(0xFF1B2236),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -217,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1E2230), Color(0xFF141722)],
+                  colors: [Color(0xFF1B2236), Color(0xFF151B2B)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -419,7 +419,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1E2230), Color(0xFF141722)],
+                    colors: [Color(0xFF1B2236), Color(0xFF151B2B)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -486,11 +486,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFB800)
+                                  color: const Color(0xFFFBBF24)
                                       .withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                    color: const Color(0xFFFFB800)
+                                    color: const Color(0xFFFBBF24)
                                         .withOpacity(0.4),
                                     width: 0.8,
                                   ),
@@ -498,7 +498,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 child: const Text(
                                   'VIP',
                                   style: TextStyle(
-                                    color: Color(0xFFFFB800),
+                                    color: Color(0xFFFBBF24),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -658,7 +658,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   horizontal: 10,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1B202D),
+                                  color: const Color(0xFF151B2B),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: Colors.white.withOpacity(0.06),
@@ -707,7 +707,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   horizontal: 10,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1B202D),
+                                  color: const Color(0xFF151B2B),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: Colors.white.withOpacity(0.06),
@@ -1254,7 +1254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141722),
+            color: Color(0xFF151B2B),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
@@ -1323,7 +1323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontSize: 20,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFF0B0D13),
+                  fillColor: const Color(0xFF090D16),
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 14,
                     horizontal: 16,
@@ -1383,7 +1383,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                   ],
                                 ),
-                                backgroundColor: const Color(0xFF1F2330),
+                                backgroundColor: const Color(0xFF1B2236),
                                 duration: const Duration(seconds: 4),
                               ),
                             );

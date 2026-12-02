@@ -40,8 +40,8 @@ class MovieCard extends StatelessWidget {
               color: AppTheme.cardElevated,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.white.withOpacity(0.08),
-                width: 0.8,
+                color: AppTheme.border,
+                width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(

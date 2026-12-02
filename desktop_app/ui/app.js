@@ -9,6 +9,23 @@ const btnLaunchShort = document.getElementById('btn-launch-short');
 const btnRetry = document.getElementById('btn-retry');
 const btnClearCache = document.getElementById('btn-clear-cache');
 const btnCheckUpdate = document.getElementById('btn-check-update');
+const serverButtons = [...document.querySelectorAll('.srv-btn[data-origin]')];
+
+function syncServerButtons() {
+  const current = selectedOrigin();
+  for (const btn of serverButtons) {
+    btn.classList.toggle('active', btn.dataset.origin === current);
+  }
+}
+
+for (const btn of serverButtons) {
+  btn.addEventListener('click', () => {
+    if (serverSelect.value === btn.dataset.origin) return;
+    serverSelect.value = btn.dataset.origin;
+    syncServerButtons();
+    serverSelect.dispatchEvent(new Event('change'));
+  });
+}
 
 let autoLaunchTimer = null;
 
@@ -66,6 +83,7 @@ async function init() {
       if (info.defaultOrigin && [...serverSelect.options].some((o) => o.value === info.defaultOrigin)) {
         serverSelect.value = info.defaultOrigin;
       }
+      syncServerButtons();
     } catch (err) {
       metaLine.textContent = `Rust IPC lỗi: ${err}`;
     }
