@@ -238,8 +238,7 @@ body.editorial-admin #cv-winter-snow,
   }
 }
 
-/* Keep primary video player above ambient snow */
-#primary-player-column,
+/* Keep primary video player above ambient snow without creating a column stacking context */
 #player-viewport,
 #m-player-wrapper,
 #short-player-section {
