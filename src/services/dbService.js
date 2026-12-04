@@ -382,18 +382,38 @@ class DbService {
   async getComments(movieSlug, viewerId = null) {
     try {
       const db = await this.read();
+      const { createActivityIndex, rankForUser } = require('./userRankService');
+      const activityIndex = createActivityIndex(db);
+      const rankCache = new Map();
+      const getUserRank = owner => {
+        if (!owner?.id) return null;
+        if (!rankCache.has(owner.id)) rankCache.set(owner.id, rankForUser(db, owner, activityIndex));
+        return rankCache.get(owner.id);
+      };
       const reactionView = item => {
         const { liked_by, reaction_base, ...result } = item;
         const owner = db.users.find(user => user.id === item.user_id);
-        return { ...result, ...(owner ? { user_avatar: require('./defaultAvatars').avatarFor(owner) } : {}), liked: Boolean(viewerId && Array.isArray(liked_by) && liked_by.includes(viewerId)) };
+        return {
+          ...result,
+          ...(owner ? {
+            user_avatar: require('./defaultAvatars').avatarFor(owner),
+            user_role: owner.role === 'admin' ? 'admin' : 'user',
+            user_rank: getUserRank(owner)
+          } : {}),
+          liked: Boolean(viewerId && Array.isArray(liked_by) && liked_by.includes(viewerId))
+        };
       };
       const list = (db.comments || []).filter(c => !c.hidden && c.movie_slug === movieSlug);
-      return list.map(c => ({
-        ...reactionView(c),
-        user_role: db.users.find(user => user.id === c.user_id)?.role === 'admin' ? 'admin' : 'user',
-        content: require('./commentFormatting').removeTimestampPrefix(c.content, c.timestamp_tag),
-        replies: (c.replies || []).filter(reply => !reply.hidden).map(reactionView)
-      }));
+      return list.map(c => {
+        const owner = db.users.find(user => user.id === c.user_id);
+        return {
+          ...reactionView(c),
+          user_role: owner?.role === 'admin' ? 'admin' : 'user',
+          user_rank: owner ? getUserRank(owner) : null,
+          content: require('./commentFormatting').removeTimestampPrefix(c.content, c.timestamp_tag),
+          replies: (c.replies || []).filter(reply => !reply.hidden).map(reactionView)
+        };
+      });
     } catch (e) {
       return [];
     }

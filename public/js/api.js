@@ -15,7 +15,7 @@ function cacheUserProfile(user) {
   if (confirmedAccountId && user.id && confirmedAccountId !== user.id) invalidateAccountPage();
   if (user.id) confirmedAccountId = user.id;
   const profile = {};
-  for (const key of ['id', 'name', 'email', 'gender', 'avatar', 'role', 'created_at', 'is_vip', 'vip_tier', 'vip_level', 'vip_expire_date', 'days_left', 'max_devices', 'email_verified', 'email_verified_at', 'mfa_enabled']) {
+  for (const key of ['id', 'name', 'email', 'gender', 'avatar', 'role', 'created_at', 'is_vip', 'vip_tier', 'vip_level', 'vip_expire_date', 'days_left', 'max_devices', 'email_verified', 'email_verified_at', 'mfa_enabled', 'rank']) {
     if (user[key] !== undefined) profile[key] = user[key];
   }
   try { localStorage.setItem('kk_user', JSON.stringify(profile)); } catch (_) { /* Display caching must not turn a committed save into a failure. */ }

@@ -815,7 +815,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const formUserName = document.getElementById('comment-form-username');
     if (currentUser) {
       if (formAvatar && currentUser.avatar) { formAvatar.src = safeUrl(currentUser.avatar); formAvatar.dataset.avatarUser = currentUser.id; }
-      if (formUserName) formUserName.innerHTML = `${escapeHtml(currentUser.name)} <span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-fixed-dim text-[10px] font-bold">Thành Viên</span>`;
+      const previewBadge = window.CineVietRankBadge
+        ? window.CineVietRankBadge.html(currentUser.role, currentUser.rank, currentUser.is_vip)
+        : '<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-fixed-dim text-[10px] font-bold">Thành Viên</span>';
+      if (formUserName) formUserName.innerHTML = `${escapeHtml(currentUser.name)} ${previewBadge}`;
     }
 
     // Relative Time Formatter
@@ -925,9 +928,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="flex items-center gap-3">
               <img data-avatar-user="${escapeHtml(c.user_id || '')}" class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-white/10" src="${escapeHtml(safeUrl(c.user_avatar || '/images/avatar-default.svg'))}" alt="${escapeHtml(c.user_name)}" />
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-label-lg text-label-lg text-on-surface font-semibold">${escapeHtml(c.user_name)}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary-fixed font-label-badge text-[10px] font-bold">${c.user_role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</span>
+                  ${window.CineVietRankBadge
+                    ? window.CineVietRankBadge.html(c.user_role, c.user_rank, c.is_vip)
+                    : `<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary-fixed font-label-badge text-[10px] font-bold">${c.user_role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</span>`}
                 </div>
                 <span class="text-body-sm font-body-sm text-on-surface-variant">${relTime}</span>
               </div>

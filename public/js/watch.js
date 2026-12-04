@@ -2853,7 +2853,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="flex-1 min-w-0 space-y-1">
               <div class="watch-comment-header flex items-center gap-2 flex-wrap">
                 <span class="font-label-md text-label-md font-bold text-on-surface truncate">${escapeHtml(c.user_name)}</span>
-                <span class="watch-member-badge">${c.user_role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</span>
+                ${window.CineVietRankBadge
+                  ? window.CineVietRankBadge.html(c.user_role, c.user_rank, c.is_vip)
+                  : `<span class="watch-member-badge">${c.user_role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</span>`}
                 <span class="font-body-sm text-[11px] text-on-surface-variant">${relTime}</span>
               </div>
 

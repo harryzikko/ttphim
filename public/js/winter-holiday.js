@@ -98,7 +98,7 @@
     if (document.querySelector('script[src*="/js/community-features.js"]')) return;
     var script = document.createElement('script');
     script.defer = true;
-    script.src = '/js/community-features.js?v=1.0.1';
+    script.src = '/js/community-features.js?v=1.0.2';
     document.body.appendChild(script);
   }
 

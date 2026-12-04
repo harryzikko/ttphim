@@ -69,7 +69,7 @@
         var rooms = Array.isArray(json?.data) ? json.data : [];
         var viewersTotal = rooms.reduce(function (acc, r) { return acc + (Number(r.memberCount) || 0); }, 0);
         if (stats) {
-          stats.textContent = '🟢 ' + rooms.length + ' phòng đang mở • ' + viewersTotal + ' người xem chung';
+          stats.innerHTML = '<span class="cv-chat-meta-dot"></span><span>' + rooms.length + ' phòng đang mở · ' + viewersTotal + ' người xem chung</span>';
         }
         renderRooms(rooms);
       } catch (_) {
@@ -84,9 +84,10 @@
       if (!rooms.length) {
         grid.innerHTML =
           '<div class="cv-lobby-empty">' +
-            '<h2 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#FFFFFF;">❄️ Hiện chưa có phòng công khai nào đang mở</h2>' +
+            '<span class="material-symbols-outlined text-secondary-fixed" style="font-size:40px;margin-bottom:8px;">live_tv</span>' +
+            '<h2 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#FFFFFF;">Hiện chưa có phòng công khai nào đang mở</h2>' +
             '<p style="margin:0 0 16px;font-size:13px;color:#94A3B8;">Hãy là người đầu tiên mở rạp đêm nay và mời bạn bè vào xem chung!</p>' +
-            '<button type="button" class="cv-lobby-btn-primary" id="lobby-empty-create">🎥 Tạo Phòng Xem Ngay</button>' +
+            '<button type="button" class="px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container font-bold text-sm hover:brightness-110 transition-all cursor-pointer inline-flex items-center gap-1.5" id="lobby-empty-create"><span class="material-symbols-outlined" style="font-size:18px;">add_circle</span><span>Tạo Phòng Xem Ngay</span></button>' +
           '</div>';
         document.getElementById('lobby-empty-create')?.addEventListener('click', openCreateModal);
         return;
@@ -102,18 +103,18 @@
               '<img class="cv-room-poster" src="' + esc(poster) + '" alt="">' +
               '<div class="cv-room-meta">' +
                 '<div class="cv-room-badges">' +
-                  '<span class="cv-room-live">● LIVE • ' + Number(r.memberCount || 1) + ' người</span>' +
+                  '<span class="cv-room-live">● LIVE · ' + Number(r.memberCount || 1) + ' người</span>' +
                   '<span class="cv-room-code">' + esc(r.code) + '</span>' +
                   (r.isPrivate ? '<span class="cv-room-code" title="Phòng có mật khẩu">🔒 Riêng tư</span>' : '') +
                 '</div>' +
                 '<h3 class="cv-room-title">' + esc(r.name) + '</h3>' +
-                '<p class="cv-room-sub">🎬 ' + esc(r.movieName) + ' • Tập ' + esc(r.episodeName || '1') + '</p>' +
-                '<p class="cv-room-sub" style="margin-top:4px;">👑 Chủ phòng: ' + esc(r.hostName) + '</p>' +
+                '<p class="cv-room-sub">Phim: ' + esc(r.movieName) + ' · Tập ' + esc(r.episodeName || '1') + '</p>' +
+                '<p class="cv-room-sub" style="margin-top:4px;">Chủ phòng: <strong style="color:#E2E8F0;">' + esc(r.hostName) + '</strong></p>' +
               '</div>' +
             '</div>' +
             '<div class="cv-room-footer">' +
-              '<span>' + (r.controlMode === 'free_for_all' ? '👥 Tự do tua/chọn tập' : '👑 Chủ phòng điều khiển') + '</span>' +
-              '<a class="cv-lobby-btn-primary" style="padding:7px 14px;font-size:12px;" href="' + esc(href) + '">Vào phòng →</a>' +
+              '<span>' + (r.controlMode === 'free_for_all' ? 'Tự do tua/chọn tập' : 'Chủ phòng điều khiển') + '</span>' +
+              '<a class="px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-bold text-xs hover:brightness-110 transition-all" href="' + esc(href) + '">Vào phòng →</a>' +
             '</div>' +
           '</article>'
         );

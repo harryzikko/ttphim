@@ -22,6 +22,7 @@ const dbService = require('../services/dbService');
 
 const partyService = require('../services/partyService');
 const communityChatService = require('../services/communityChatService');
+const userRankService = require('../services/userRankService');
 
 const personService = require('../services/personService');
 
@@ -995,55 +996,37 @@ router.post('/comments/:id/like', requireAuth, async (req, res) => {
 
 
 router.get('/auth/me', async (req, res) => {
-
   if (req.user) {
+    let enrichedUser = req.user;
+    try {
+      const db = await dbService.read();
+      const dbUser = (db.users || []).find(u => u.id === req.user.id);
+      enrichedUser = { ...req.user, rank: userRankService.rankForUser(db, dbUser || req.user) };
+    } catch (_) {}
 
     const clientType = String(req.get('x-client-type') || '').toLowerCase().trim();
-
     const needsUpgradeOrRefresh = !req.authSessionIsApp || (Number(req.authExpiresAt || 0) - Date.now()) < (APP_SESSION_TTL - 30 * 24 * 60 * 60 * 1000);
-
     if (req.authMethod === 'cookie' && clientType === 'desktop' && req.authToken) {
-
       let nextToken = req.authToken;
-
       if (needsUpgradeOrRefresh) {
-
         const renewed = await renewAppSession(req).catch(() => null);
-
         if (renewed?.token) nextToken = renewed.token;
-
       }
-
       res.cookie('token', nextToken, { ...cookieOptions, maxAge: BROWSER_COOKIE_MAX_AGE });
-
-      return res.json({ status: true, data: req.user });
-
+      return res.json({ status: true, data: enrichedUser });
     }
-
     if (req.authMethod === 'bearer' && ['native', 'tv', 'webos', 'mobile', 'app'].includes(clientType) && !req.cookies?.token) {
-
       if (needsUpgradeOrRefresh) {
-
         const renewed = await renewAppSession(req).catch(() => null);
-
         if (renewed?.token) {
-
-          return res.json({ status: true, data: req.user, token: renewed.token });
-
+          return res.json({ status: true, data: enrichedUser, token: renewed.token });
         }
-
       }
-
     }
-
-    return res.json({ status: true, data: req.user });
-
+    return res.json({ status: true, data: enrichedUser });
   }
-
   // Return null or unauthenticated state
-
   res.json({ status: false, data: null });
-
 });
 
 
@@ -3451,9 +3434,15 @@ router.get('/community/chat', (req, res) => {
   });
 });
 
-router.post('/community/chat', requireAuth, (req, res) => {
+router.post('/community/chat', requireAuth, async (req, res) => {
   try {
-    const msg = communityChatService.postMessage(req.user, {
+    let rank = null;
+    try {
+      const db = await dbService.read();
+      const dbUser = (db.users || []).find(u => u.id === req.user.id);
+      rank = userRankService.rankForUser(db, dbUser || req.user);
+    } catch (_) {}
+    const msg = communityChatService.postMessage({ ...req.user, rank }, {
       text: req.body?.text,
       nowWatching: req.body?.nowWatching
     });
@@ -3498,6 +3487,7 @@ router.get('/community/highlights', async (req, res) => {
     }
 
     // 1. Top Comments (non-hidden, sorted by likes + replies then recency)
+    const activityIndex = userRankService.createActivityIndex(db);
     const visibleComments = (db.comments || []).filter(c => c && !c.hidden && c.content && !c.is_spoil);
     const topComments = visibleComments
       .slice()
@@ -3505,6 +3495,7 @@ router.get('/community/highlights', async (req, res) => {
       .slice(0, 8)
       .map(c => {
         const mv = movieMap.get(c.movie_slug);
+        const owner = (db.users || []).find(u => u.id === c.user_id);
         return {
           id: c.id,
           movie_slug: c.movie_slug,
@@ -3512,6 +3503,8 @@ router.get('/community/highlights', async (req, res) => {
           movie_poster: mv?.poster_url || mv?.thumb_url || '',
           user_name: c.user_name || 'Khán giả CineViet',
           user_avatar: c.user_avatar || '/images/avatar-default.svg',
+          user_role: owner?.role === 'admin' ? 'admin' : 'user',
+          user_rank: owner ? userRankService.rankForUser(db, owner, activityIndex) : null,
           content: String(c.content || '').slice(0, 140),
           likes: Number(c.likes) || 0,
           repliesCount: Array.isArray(c.replies) ? c.replies.length : 0,

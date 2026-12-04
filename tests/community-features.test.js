@@ -139,15 +139,32 @@ test('public HTML includes Moment Screenshot controls, Watch Party lobby links, 
   const lobbyHtml = fs.readFileSync(path.join(root, 'public/xem-chung.html'), 'utf8');
 
   assert.match(indexHtml, /href="\/xem-chung"/);
-  assert.match(indexHtml, /community-features\.js\?v=1\.0\.1/);
+  assert.match(indexHtml, /community-features\.js\?v=1\.0\.2/);
   assert.match(watchHtml, /id="btn-screenshot-ep"/);
-  assert.match(watchHtml, /community-features\.js\?v=1\.0\.1/);
+  assert.match(watchHtml, /community-features\.js\?v=1\.0\.2/);
   assert.match(mWatchHtml, /id="m-btn-screenshot-ep"/);
-  assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.1/);
+  assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.2/);
 
   for (const html of [indexHtml, watchHtml, lobbyHtml]) {
     const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
     assert.doesNotMatch(header, /data-path=["']kham-pha["']/i);
     assert.doesNotMatch(header, />\s*Khám Phá\s*<\/a>/i);
   }
+});
+
+test('userRankService computes level badges from real activity counts', () => {
+  const { rankForUser } = require('../src/services/userRankService');
+  const novice = rankForUser({ history: [], comments: [], watchlist: [], ratings: [] }, { id: 'u1' });
+  assert.equal(novice.level, 1);
+  assert.equal(novice.title, 'Tân Binh');
+
+  const expert = rankForUser({
+    history: Array.from({ length: 15 }, () => ({ user_id: 'u2' })),
+    comments: Array.from({ length: 10 }, () => ({ user_id: 'u2' })),
+    watchlist: Array.from({ length: 10 }, () => ({ user_id: 'u2' })),
+    ratings: []
+  }, { id: 'u2', is_vip: true });
+  assert.ok(expert.xp >= 500);
+  assert.ok(expert.level >= 4);
+  assert.equal(expert.title, 'Bạch Kim');
 });

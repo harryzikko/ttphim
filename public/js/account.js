@@ -66,12 +66,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (vipBadge) {
-      if (user.role === 'admin') {
+      const r = user.rank;
+      if (window.CineVietRankBadge) {
+        vipBadge.className = 'inline-flex items-center flex-wrap gap-1.5';
+        vipBadge.innerHTML = window.CineVietRankBadge.html(user.role, r, user.is_vip) +
+          (r ? `<span class="text-xs text-slate-400 font-medium">${Number(r.xp || 0)} XP</span>` : '');
+      } else if (user.role === 'admin') {
         vipBadge.className = 'px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/30 font-bold text-xs uppercase tracking-wider';
         vipBadge.innerText = 'Quản Trị Viên';
       } else {
         vipBadge.className = 'px-3 py-1 rounded-full bg-surface-container-highest text-on-surface font-bold text-xs uppercase tracking-wider';
-        vipBadge.innerText = 'Khán Giả';
+        vipBadge.innerText = r ? `Cấp ${r.level} · ${r.title}` : 'Khán Giả';
       }
     }
 
