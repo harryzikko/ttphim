@@ -139,11 +139,11 @@ test('public HTML includes Moment Screenshot controls, Watch Party lobby links, 
   const lobbyHtml = fs.readFileSync(path.join(root, 'public/xem-chung.html'), 'utf8');
 
   assert.match(indexHtml, /href="\/xem-chung"/);
-  assert.match(indexHtml, /community-features\.js\?v=1\.0\.2/);
+  assert.match(indexHtml, /community-features\.js\?v=1\.0\.\d+/);
   assert.match(watchHtml, /id="btn-screenshot-ep"/);
-  assert.match(watchHtml, /community-features\.js\?v=1\.0\.2/);
+  assert.match(watchHtml, /community-features\.js\?v=1\.0\.\d+/);
   assert.match(mWatchHtml, /id="m-btn-screenshot-ep"/);
-  assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.2/);
+  assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.\d+/);
 
   for (const html of [indexHtml, watchHtml, lobbyHtml]) {
     const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';

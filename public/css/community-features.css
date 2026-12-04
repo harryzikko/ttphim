@@ -93,7 +93,7 @@ body.m-web-fs-active #cv-community-chat-root,
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 940;
+  z-index: 1100;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -939,6 +939,30 @@ body.m-web-fs-active #cv-community-chat-root,
 }
 
 /* --- Watch Party Lobby Page (/xem-chung synced with main site shell) --- */
+#lobby-quick-join-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#lobby-join-code {
+  width: 210px;
+  max-width: 100%;
+}
+
+#lobby-join-passcode {
+  width: 180px;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  #lobby-join-code,
+  #lobby-join-passcode {
+    width: 100%;
+  }
+}
+
 .cv-lobby-pill {
   display: inline-flex;
   align-items: center;
