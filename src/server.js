@@ -12,6 +12,7 @@ const viewRoutes = require('./routes/viewRoutes');
 
 const dbService = require('./services/dbService');
 const partyService = require('./services/partyService');
+const communityChatService = require('./services/communityChatService');
 const metrics = require('./services/metricsService');
 const backups = require('./services/backupService');
 const sourceMonitor = require('./services/sourceMonitorService');
@@ -199,6 +200,7 @@ async function start() {
     await new Promise(resolve => server.close(resolve));
     await Promise.allSettled([backups.drain(), sourceMonitor.drain()]);
     await dbService.operationQueue;
+    await communityChatService.flush().catch(() => {});
     await metrics.flush().catch(() => {});
     await dbService.close();
     clearTimeout(deadline);

@@ -1,10 +1,16 @@
-const { test } = require('node:test');
+const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const testChatPath = path.join(os.tmpdir(), `cineviet-chat-test-${process.pid}-${Date.now()}.json`);
+process.env.COMMUNITY_CHAT_PATH = testChatPath;
 const express = require('express');
 const partyService = require('../src/services/partyService');
 const communityChatService = require('../src/services/communityChatService');
+after(() => {
+  try { fs.unlinkSync(testChatPath); } catch (_) {}
+});
 
 test('partyService listPublicRooms and optional passcode protection', () => {
   const host = { id: 'host_test_1', name: 'Host Test', avatar: null };
@@ -86,11 +92,16 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
   try {
-    const [lobbyRes, cinemaRes, roomsRes, chatRes, hbRes, highlightsRes] = await Promise.all([
+    const [lobbyRes, cinemaRes, roomsRes, chatRes, guestPostRes, hbRes, highlightsRes] = await Promise.all([
       fetch(`${baseUrl}/xem-chung`),
       fetch(`${baseUrl}/cinema`, { redirect: 'manual' }),
       fetch(`${baseUrl}/api/party/rooms`),
       fetch(`${baseUrl}/api/community/chat`),
+      fetch(`${baseUrl}/api/community/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'Khách thử gửi tin' })
+      }),
       fetch(`${baseUrl}/api/community/heartbeat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -114,7 +125,9 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
     assert.equal(chatRes.status, 200);
     const chatJson = await chatRes.json();
     assert.equal(chatJson.status, true);
+    assert.equal(chatJson.canPost, false);
     assert.ok(Array.isArray(chatJson.messages));
+    assert.equal(guestPostRes.status, 401);
 
     assert.equal(hbRes.status, 200);
     const hbJson = await hbRes.json();
@@ -182,4 +195,26 @@ test('userRankService computes level badges from real activity counts and return
   assert.ok(expert.xp >= 500);
   assert.ok(expert.level >= 4);
   assert.equal(expert.title, 'Bạch Kim');
+});
+
+test('CommunityChatService persists messages to disk and restores them after simulated restart', async () => {
+  const { CommunityChatService } = require('../src/services/communityChatService');
+  const persistFile = path.join(os.tmpdir(), `cineviet-chat-persist-${process.pid}-${Date.now()}.json`);
+  try {
+    const firstBoot = new CommunityChatService({ storagePath: persistFile });
+    const saved = firstBoot.postMessage(
+      { id: 'persist_u1', name: 'Ngọc Anh', is_vip: false },
+      { text: 'Tin nhắn tồn tại qua restart!' }
+    );
+    await firstBoot.flush();
+
+    const secondBoot = new CommunityChatService({ storagePath: persistFile });
+    const restored = secondBoot.getMessages(50);
+    assert.equal(restored.length, 1);
+    assert.equal(restored[0].id, saved.id);
+    assert.equal(restored[0].text, 'Tin nhắn tồn tại qua restart!');
+    assert.equal(restored[0].userName, 'Ngọc Anh');
+  } finally {
+    try { fs.unlinkSync(persistFile); } catch (_) {}
+  }
 });

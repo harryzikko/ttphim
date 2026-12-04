@@ -490,6 +490,27 @@ body.m-web-fs-active #cv-community-chat-root,
   cursor: not-allowed;
 }
 
+.cv-chat-quickbar.is-guest {
+  opacity: 0.55;
+}
+
+.cv-chat-guest-note {
+  font-size: 11px;
+  color: #94A3B8;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.cv-chat-input--locked {
+  opacity: 0.72;
+  cursor: pointer;
+  color: #94A3B8;
+}
+
+.cv-chat-login-btn {
+  text-decoration: none;
+}
+
 .cv-chat-guest-bar {
   display: flex;
   align-items: center;

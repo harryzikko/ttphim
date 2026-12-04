@@ -72,6 +72,8 @@ nginx_*.conf
 data/bot_accounts.json
 data/clipped_history.json
 data/youtube_pending.json
+data/community-chat.json
+data/community-chat.json.*.tmp
 public/clips/
 search_tokens.py
 

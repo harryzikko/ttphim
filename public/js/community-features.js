@@ -2,7 +2,7 @@
   'use strict';
 
   var SKIP_PREFIXES = ['/admin', '/operations', '/ads-gate', '/tv'];
-  var CSS_URL = '/css/community-features.css?v=1.0.5';
+  var CSS_URL = '/css/community-features.css?v=1.0.7';
   var CHAT_POLL_MS = 8000;
   var HEARTBEAT_MS = 45000;
   var viewerKeyStorageKey = 'cv_community_viewer_id';
@@ -388,21 +388,61 @@
     var fabStatus = document.getElementById('cv-fab-status');
     var metaText = document.getElementById('cv-chat-meta-text');
     var isOpen = false;
-    var lastMessageCount = -1;
+    var serverCanPost = null;
+    var lastComposerMode = '';
+    var lastRenderSig = '';
+    var cachedMessages = [];
+    var hasLoadedChat = false;
 
-    function renderComposer() {
-      var user = getStoredUser();
-      if (!user) {
-        if (quickbar) quickbar.style.display = 'none';
+    function canSendChat() {
+      return serverCanPost !== null ? serverCanPost : Boolean(getStoredUser());
+    }
+
+    if (quickbar && !quickbar.dataset.wired) {
+      quickbar.dataset.wired = '1';
+      quickbar.addEventListener('click', function (e) {
+        var btn = e.target.closest('.cv-chat-quickpill');
+        if (!btn) return;
+        if (!canSendChat()) {
+          window.showToast?.('Vui lòng đăng nhập để gửi tin nhắn (bạn vẫn xem được toàn bộ tin nhắn)', 'warning');
+          return;
+        }
+        var activeInput = document.getElementById('cv-chat-input');
+        if (!activeInput) return;
+        activeInput.value = btn.getAttribute('data-msg') || '';
+        activeInput.focus();
+      });
+    }
+
+    function renderComposer(force) {
+      var allowed = canSendChat();
+      var nextMode = allowed ? 'auth' : 'guest';
+      if (!force && lastComposerMode === nextMode) return;
+      lastComposerMode = nextMode;
+
+      if (!allowed) {
+        if (quickbar) {
+          quickbar.style.display = 'flex';
+          quickbar.classList.add('is-guest');
+        }
         var loginUrl = '/auth?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
         composeBox.innerHTML =
-          '<div class="cv-chat-guest-bar">' +
-            '<span>Đăng nhập để trò chuyện cùng mọi người</span>' +
-            '<a href="' + esc(loginUrl) + '">Đăng nhập</a>' +
+          '<div class="cv-chat-guest-note">Chế độ chỉ xem · Đăng nhập để gửi tin nhắn cùng mọi người</div>' +
+          '<div class="cv-chat-form cv-chat-form--guest">' +
+            '<input class="cv-chat-input cv-chat-input--locked" id="cv-chat-input-guest" type="text" readonly value="" placeholder="Đăng nhập để gửi tin nhắn..." aria-label="Đăng nhập để gửi tin nhắn">' +
+            '<a class="cv-chat-send cv-chat-login-btn" href="' + esc(loginUrl) + '">Đăng nhập</a>' +
           '</div>';
+        var guestInput = document.getElementById('cv-chat-input-guest');
+        guestInput?.addEventListener('click', function () {
+          window.showToast?.('Bạn đang xem với tư cách khách. Đăng nhập để gửi tin nhắn!', 'warning');
+        });
         return;
       }
-      if (quickbar) quickbar.style.display = 'flex';
+
+      if (quickbar) {
+        quickbar.style.display = 'flex';
+        quickbar.classList.remove('is-guest');
+      }
       composeBox.innerHTML =
         '<form class="cv-chat-form" id="cv-chat-form">' +
           '<input class="cv-chat-input" id="cv-chat-input" type="text" maxlength="280" placeholder="Nhắn gì đó cùng cộng đồng..." autocomplete="off">' +
@@ -411,16 +451,6 @@
       var form = document.getElementById('cv-chat-form');
       var input = document.getElementById('cv-chat-input');
       var sendBtn = document.getElementById('cv-chat-send');
-
-      if (quickbar && !quickbar.dataset.wired) {
-        quickbar.dataset.wired = '1';
-        quickbar.addEventListener('click', function (e) {
-          var btn = e.target.closest('.cv-chat-quickpill');
-          if (!btn || !input) return;
-          input.value = btn.getAttribute('data-msg') || '';
-          input.focus();
-        });
-      }
 
       form?.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -440,10 +470,13 @@
           var data = await res.json();
           if (res.ok && data.status) {
             input.value = '';
-            await fetchChat();
+            await fetchChat(true);
           } else {
             window.showToast?.(data.message || 'Không thể gửi tin nhắn', 'error');
-            if (res.status === 401) renderComposer();
+            if (res.status === 401) {
+              serverCanPost = false;
+              renderComposer(true);
+            }
           }
         } catch (_) {
           window.showToast?.('Lỗi kết nối chat cộng đồng', 'error');
@@ -455,11 +488,17 @@
 
     function renderMessages(messages) {
       if (!Array.isArray(messages) || !messages.length) {
-        msgBox.innerHTML = '<div class="cv-chat-empty">Chưa có tin nhắn nào. Hãy gửi lời chào đầu tiên tới cộng đồng CineViet!</div>';
+        if (lastRenderSig !== 'empty') {
+          lastRenderSig = 'empty';
+          msgBox.innerHTML = '<div class="cv-chat-empty">Chưa có tin nhắn nào. Hãy gửi lời chào đầu tiên tới cộng đồng CineViet!</div>';
+        }
         return;
       }
-      var shouldStick = msgBox.scrollTop + msgBox.clientHeight >= msgBox.scrollHeight - 40 || lastMessageCount !== messages.length;
-      lastMessageCount = messages.length;
+      var sig = messages.length + ':' + String(messages[messages.length - 1].id || '');
+      if (sig === lastRenderSig) return;
+      var wasAtBottom = msgBox.scrollTop + msgBox.clientHeight >= msgBox.scrollHeight - 48;
+      var isInitialRender = lastRenderSig === '' || lastRenderSig === 'empty';
+      lastRenderSig = sig;
       msgBox.innerHTML = messages.map(function (m) {
         var isAdmin = m.userRole === 'admin';
         var badges = renderBadgesHtml(m.userRole, m.userRank, m.isVip);
@@ -483,7 +522,7 @@
           '</div>'
         );
       }).join('');
-      if (shouldStick) msgBox.scrollTop = msgBox.scrollHeight;
+      if (isInitialRender || wasAtBottom) msgBox.scrollTop = msgBox.scrollHeight;
     }
 
     function updateCounters(onlineCount, activeRoomsCount) {
@@ -494,13 +533,22 @@
       if (metaText) metaText.textContent = summary;
     }
 
-    async function fetchChat() {
+    async function fetchChat(forceStickBottom) {
       try {
-        var res = await fetch('/api/community/chat', { credentials: 'include' });
+        var res = await fetch('/api/community/chat?limit=100', { credentials: 'include' });
         var data = await res.json();
         if (!data?.status) return;
+        if (typeof data.canPost === 'boolean') {
+          serverCanPost = data.canPost;
+          if (isOpen) renderComposer(false);
+        }
+        cachedMessages = Array.isArray(data.messages) ? data.messages : [];
+        hasLoadedChat = true;
         updateCounters(data.onlineCount, data.activeRoomsCount);
-        if (isOpen) renderMessages(data.messages || []);
+        if (isOpen) {
+          if (forceStickBottom) lastRenderSig = '';
+          renderMessages(cachedMessages);
+        }
       } catch (_) {}
     }
 
@@ -526,8 +574,9 @@
       drawer.classList.toggle('is-open', isOpen);
       drawer.setAttribute('aria-hidden', String(!isOpen));
       if (isOpen) {
-        renderComposer();
-        fetchChat();
+        renderComposer(false);
+        if (hasLoadedChat) renderMessages(cachedMessages);
+        fetchChat(false);
       }
     });
 
@@ -538,9 +587,10 @@
     });
 
     sendHeartbeat();
+    fetchChat(false);
     setInterval(sendHeartbeat, HEARTBEAT_MS);
     setInterval(function () {
-      if (isOpen) fetchChat();
+      if (isOpen) fetchChat(false);
     }, CHAT_POLL_MS);
   }
 

@@ -1,14 +1,33 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const fsPromises = fs.promises;
+const path = require('path');
+const config = require('../config');
 
-const MAX_MESSAGES = 100;
+const MAX_MESSAGES = 200;
 const HEARTBEAT_TTL_MS = 120 * 1000;
 const RATE_LIMIT_MS = 1500;
+const DEFAULT_STORAGE_PATH = process.env.COMMUNITY_CHAT_PATH || path.join(path.dirname(config.DB_PATH), 'community-chat.json');
+
+async function atomicReplace(source, destination) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await fsPromises.rename(source, destination); }
+    catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt >= 7) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.min(200, 10 * 2 ** attempt)));
+    }
+  }
+}
 
 class CommunityChatService {
-  constructor() {
+  constructor(options = {}) {
+    this.storagePath = options.storagePath || DEFAULT_STORAGE_PATH;
+    this.maxMessages = Math.max(10, Number(options.maxMessages) || MAX_MESSAGES);
     this.messages = [];
     this.viewers = new Map();
     this.lastPostByUser = new Map();
+    this.writeQueue = Promise.resolve();
+    this.loadFromDisk();
   }
 
   sanitizeText(value, maxLen = 280) {
@@ -30,6 +49,79 @@ class CommunityChatService {
     } catch (_) {
       return 'Vừa xong';
     }
+  }
+
+  normalizeStoredMessage(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const text = this.sanitizeText(raw.text, 280);
+    const userName = this.sanitizeText(raw.userName, 48);
+    if (!raw.id || !text || !userName) return null;
+    const createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now();
+    let nowWatching = null;
+    if (raw.nowWatching && typeof raw.nowWatching.slug === 'string') {
+      const slug = raw.nowWatching.slug.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+      const name = this.sanitizeText(raw.nowWatching.name, 90);
+      if (slug && name) nowWatching = { slug, name };
+    }
+    return {
+      id: String(raw.id).slice(0, 64),
+      userId: String(raw.userId || '').slice(0, 80),
+      userName,
+      userAvatar: typeof raw.userAvatar === 'string' ? raw.userAvatar : '/images/avatar-default.svg',
+      userRole: raw.userRole === 'admin' ? 'admin' : 'user',
+      userRank: raw.userRole === 'admin'
+        ? null
+        : (raw.userRank && Number.isFinite(Number(raw.userRank.level))
+          ? { level: Number(raw.userRank.level), title: this.sanitizeText(raw.userRank.title, 40) || 'Tân Binh', tier: String(raw.userRank.tier || 'bronze').slice(0, 20) }
+          : { level: 1, title: 'Tân Binh', tier: 'bronze' }),
+      isVip: Boolean(raw.isVip),
+      text,
+      nowWatching,
+      time: typeof raw.time === 'string' && raw.time ? raw.time.slice(0, 20) : this.formatTime(new Date(createdAt)),
+      createdAt
+    };
+  }
+
+  loadFromDisk() {
+    if (!this.storagePath) return;
+    try {
+      if (!fs.existsSync(this.storagePath)) return;
+      const raw = fs.readFileSync(this.storagePath, 'utf8');
+      if (!raw || !raw.trim()) return;
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.messages) ? parsed.messages : []);
+      const normalized = [];
+      for (const item of list) {
+        const msg = this.normalizeStoredMessage(item);
+        if (msg) normalized.push(msg);
+      }
+      this.messages = normalized.slice(-this.maxMessages);
+    } catch (err) {
+      console.warn('[CommunityChat] Could not load persisted messages:', err.message);
+    }
+  }
+
+  _schedulePersist() {
+    if (!this.storagePath) return Promise.resolve();
+    const snapshot = JSON.stringify({
+      updatedAt: new Date().toISOString(),
+      messages: this.messages.slice(-this.maxMessages)
+    });
+    const run = this.writeQueue.then(async () => {
+      const dir = path.dirname(this.storagePath);
+      await fsPromises.mkdir(dir, { recursive: true });
+      const tmpPath = `${this.storagePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+      await fsPromises.writeFile(tmpPath, snapshot, 'utf8');
+      await atomicReplace(tmpPath, this.storagePath);
+    });
+    this.writeQueue = run.catch(err => {
+      console.error('[CommunityChat] Failed to persist messages:', err.message);
+    });
+    return this.writeQueue;
+  }
+
+  flush() {
+    return this.writeQueue;
   }
 
   pruneViewers(now = Date.now()) {
@@ -62,7 +154,7 @@ class CommunityChatService {
   }
 
   getMessages(limit = 50) {
-    const safeLimit = Math.min(MAX_MESSAGES, Math.max(1, parseInt(limit, 10) || 50));
+    const safeLimit = Math.min(this.maxMessages, Math.max(1, parseInt(limit, 10) || 50));
     return this.messages.slice(-safeLimit);
   }
 
@@ -108,11 +200,14 @@ class CommunityChatService {
     };
 
     this.messages.push(msg);
-    if (this.messages.length > MAX_MESSAGES) {
-      this.messages.shift();
+    if (this.messages.length > this.maxMessages) {
+      this.messages = this.messages.slice(-this.maxMessages);
     }
+    this._schedulePersist();
     return msg;
   }
 }
 
-module.exports = new CommunityChatService();
+const instance = new CommunityChatService();
+instance.CommunityChatService = CommunityChatService;
+module.exports = instance;

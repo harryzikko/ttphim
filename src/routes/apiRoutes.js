@@ -3203,11 +3203,14 @@ let communityHighlightsCache = { time: 0, payload: null };
 
 router.get('/community/chat', (req, res) => {
   res.set('Cache-Control', 'private, no-store');
+  res.vary('Cookie');
+  res.vary('Authorization');
   res.json({
     status: true,
+    canPost: Boolean(req.user?.id),
     onlineCount: Math.max(1, communityChatService.getOnlineCount()),
     activeRoomsCount: partyService.listPublicRooms().length,
-    messages: communityChatService.getMessages(req.query.limit)
+    messages: communityChatService.getMessages(req.query.limit ?? 100)
   });
 });
 
