@@ -74,7 +74,7 @@ function cleanText(value) {
 
 const RESERVED_PREFIXES = new Set([
   'api', 'phim', 'xem-phim', 'kham-pha', 'short-phim', 'tai-ung-dung', 'downloads',
-  'tai-app', 'app', 'ung-ho', 'cuu-tui-chen-com', 'gioi-thieu', 'tro-giup',
+  'tai-app', 'app', 'gioi-thieu', 'tro-giup',
   'lien-he', 'dieu-khoan', 'quyen-rieng-tu', 'ban-quyen', 'danh-sach', 'tu-phim',
   'danh-sach-cua-toi', 'dang-nhap', 'dang-ky', 'auth', 'tai-khoan', 'admin',
   'quan-tri', 'dien-vien', 'dao-dien', 'nghe-si', 'tv-auth', 'tv-login',

@@ -24,10 +24,6 @@ const pages = {
     'Tải App CineViet — Android, iOS, Smart TV & Desktop | CineViet',
     'Tải ứng dụng CineViet chính thức cho Android (APK), iPhone/iPad (IPA), Android TV và Máy tính (Windows, macOS, Linux).'
   ],
-  '/ung-ho': [
-    'Ủng hộ CineViet — Tiếp sức duy trì máy chủ | CineViet',
-    'Chung tay tiếp sức giúp CineViet duy trì máy chủ và băng thông phát phim miễn phí tốc độ cao.'
-  ],
   '/dien-vien': [
     'Diễn viên & Đạo diễn | CineViet',
     'Tra cứu thông tin, tiểu sử và danh sách phim nổi bật của diễn viên, đạo diễn trên CineViet.'

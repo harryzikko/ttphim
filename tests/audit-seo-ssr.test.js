@@ -81,7 +81,7 @@ test('real view routes distinguish missing movie/episode from outage and expose 
 });
 
 
-test('SEO indexes /tai-ung-dung and /ung-ho with structured data and single email admin@cineviet.live', () => {
+test('SEO indexes /tai-ung-dung with structured data and single email admin@cineviet.live', () => {
   const homeMeta = seo.metadata({ path: '/', query: {} }, null, 'https://cineviet.live');
   assert.equal(homeMeta.index, true);
   assert.equal(homeMeta.image, 'https://cineviet.live/images/banners/cineviet_devices_commercial.png');

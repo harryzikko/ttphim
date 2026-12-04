@@ -263,8 +263,7 @@ header .relative.hidden.md\:flex input:focus,
 }
 
 /* Notification Bell & Unread Badge */
-#notif-unread-count,
-#badge-donations-count {
+#notif-unread-count {
   box-shadow: 0 0 10px rgba(229, 9, 20, 0.7);
 }
 
@@ -485,16 +484,7 @@ body.editorial-admin #cv-winter-snow,
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 32px rgba(251, 191, 36, 0.12) !important;
 }
 
-/* 9. Auth, TV-Auth, Library, Account, Download & Donate Pages */
-body.cv-donate-page,
-.cv-donate-page main {
-  background-color: var(--cv-winter-night);
-}
-
-.cv-donate-page .site-header {
-  padding-top: 2px;
-}
-
+/* 9. Auth, TV-Auth, Library, Account & Download Pages */
 .tv-focused {
   outline: 3px solid var(--cv-gold) !important;
   box-shadow: 0 0 28px rgba(251, 191, 36, 0.45), 0 0 12px rgba(229, 9, 20, 0.65) !important;

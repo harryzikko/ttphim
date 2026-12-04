@@ -155,7 +155,13 @@ test('public HTML includes Moment Screenshot controls, Watch Party lobby links, 
     const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
     assert.doesNotMatch(header, /data-path=["']kham-pha["']/i);
     assert.doesNotMatch(header, />\s*Khám Phá\s*<\/a>/i);
+    assert.doesNotMatch(html, /btn-rice-donate|cv-rice-button-styles|Cứu tui chén cơm/i);
+    assert.doesNotMatch(html, /href=["']\/ung-ho["']/i);
   }
+
+  const headerJs = fs.readFileSync(path.join(root, 'public/js/header.js'), 'utf8');
+  assert.doesNotMatch(headerJs, /btn-rice-donate|Tải CineViet App/i);
+  assert.match(headerJs, /btn-header-app/);
 });
 
 test('userRankService computes level badges from real activity counts and returns null for admin', () => {

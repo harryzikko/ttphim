@@ -615,16 +615,6 @@ router.get(['/xem-chung', '/xem-chung.html'], async (req, res, next) => {
 });
 router.get('/cinema', (req, res) => res.redirect(301, '/xem-chung'));
 
-// "Cứu tui chén cơm" - Support CineViet via noza.site
-router.get(['/ung-ho', '/cuu-tui-chen-com', '/ung-ho.html', '/cuu-tui-chen-com.html'], async (req, res, next) => {
-  try {
-    const rawHtml = await fs.readFile(publicFile('ung-ho.html'), 'utf8');
-    const settings = await dbService.getSettings();
-    res.set('Cache-Control', 'no-cache');
-    res.send(bannerService.decorate(rawHtml, settings));
-  } catch (err) { next(err); }
-});
-
 // App Download Page (Tải Ứng Dụng) - Synchronized with admin app_update settings
 router.get(['/tai-ung-dung', '/tai-ung-dung.html', '/downloads', '/tai-app', '/app'], async (req, res, next) => {
   try {
