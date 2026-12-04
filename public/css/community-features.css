@@ -93,7 +93,7 @@ body.m-web-fs-active #cv-community-chat-root,
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 1100;
+  z-index: 100001;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -176,7 +176,7 @@ body.m-web-fs-active #cv-community-chat-root,
   display: none;
   flex-direction: column;
   overflow: hidden;
-  z-index: 950;
+  z-index: 100002;
 }
 
 @media (max-width: 767px) {

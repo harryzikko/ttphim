@@ -2,7 +2,7 @@
   'use strict';
 
   var SKIP_PREFIXES = ['/admin', '/operations', '/ads-gate', '/tv'];
-  var CSS_URL = '/css/community-features.css?v=1.0.3';
+  var CSS_URL = '/css/community-features.css?v=1.0.4';
   var CHAT_POLL_MS = 8000;
   var HEARTBEAT_MS = 45000;
   var viewerKeyStorageKey = 'cv_community_viewer_id';
