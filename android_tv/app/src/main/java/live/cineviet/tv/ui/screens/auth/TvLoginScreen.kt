@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import live.cineviet.tv.data.local.TvSessionManager
 import live.cineviet.tv.data.models.TvSession
 import live.cineviet.tv.data.repository.TvAuthRepository
+import live.cineviet.tv.ui.components.FestiveBrandLogo
 import live.cineviet.tv.ui.components.TvLoadingSpinner
 import live.cineviet.tv.ui.theme.*
 
@@ -148,6 +149,10 @@ fun TvLoginScreen(
                 .padding(36.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            FestiveBrandLogo(width = 186.dp)
+
+            Spacer(modifier = Modifier.height(10.dp))
+
             Text(
                 text = "Đăng Nhập Bằng Mã Kích Hoạt 6 Số",
                 color = Color.White,

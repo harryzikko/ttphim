@@ -144,16 +144,23 @@
     if (SKIP_SNOW_PREFIXES.some(function (prefix) { return path.indexOf(prefix) === 0; })) {
       return;
     }
-    var brandLinks = document.querySelectorAll(
-      'header a, .site-header a, .mobile-app-header a, .cv-info-header a, a[href="/"], a[href="/mobile/"], a[href="/tv/"]'
-    );
     var idx = 0;
+    var explicitSlots = document.querySelectorAll('[data-cv-festive-slot]');
+    explicitSlots.forEach(function (slot) {
+      if (!slot || slot.querySelector('.cv-festive-logo-svg')) return;
+      slot.classList.add('cv-brand-festive');
+      slot.innerHTML = createFestiveLogoMarkup(idx++);
+    });
+
+    var brandLinks = document.querySelectorAll(
+      'header a, .site-header a, .mobile-app-header a, .cv-info-header a, a[href="/"], a[href="/mobile"], a[href="/mobile/"], a[href="/tv"], a[href="/tv/"]'
+    );
     brandLinks.forEach(function (link) {
       if (!link || link.querySelector('.cv-festive-logo-svg')) return;
       if (link.closest('footer, #admin-sidebar')) return;
       var normalized = (link.textContent || '').replace(/\s+/g, '').trim().toLowerCase();
       if (normalized !== 'cineviet') return;
-      if (!link.closest('header, nav, .site-header, .mobile-app-header, .cv-info-header, #auth-header, #tv-brand')) {
+      if (!link.closest('header, aside, nav, .site-header, .mobile-app-header, .cv-info-header, #auth-header, #tv-brand')) {
         return;
       }
       link.classList.add('cv-brand-festive');

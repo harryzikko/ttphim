@@ -52,6 +52,7 @@ import live.cineviet.tv.data.models.MovieItem
 import live.cineviet.tv.data.models.WatchHistoryItem
 import live.cineviet.tv.data.repository.MovieRepository
 import live.cineviet.tv.data.updater.TvUpdateManager
+import live.cineviet.tv.ui.components.FestiveBrandLogo
 import live.cineviet.tv.ui.components.TvLoadingSpinner
 import live.cineviet.tv.ui.components.TvMovieCard
 import live.cineviet.tv.ui.components.TvUpdateDialog
@@ -95,7 +96,7 @@ fun TvMainScreen(
     }
 
     val drawerWidth by animateDpAsState(
-        targetValue = if (isDrawerFocused) 220.dp else 76.dp,
+        targetValue = if (isDrawerFocused) 244.dp else 76.dp,
         label = "drawerWidth"
     )
 
@@ -137,31 +138,11 @@ fun TvMainScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (isDrawerFocused) {
-                        // Expanded: Festive "CineViet" brand with Champagne Gold seasonal dot
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 12.dp, bottom = 28.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(end = 6.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(TvGold)
-                            )
-                            Text(
-                                text = "Cine",
-                                color = TvOnSurface,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                            Text(
-                                text = "Viet",
-                                color = CineVietRed,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                        }
+                        // Expanded: Stitch Festive Winter Holiday "CINEVIET" Lockup
+                        FestiveBrandLogo(
+                            width = 200.dp,
+                            modifier = Modifier.padding(start = 8.dp, bottom = 24.dp)
+                        )
                     } else {
                         // Collapsed: Red "C" Favicon Badge
                         Box(

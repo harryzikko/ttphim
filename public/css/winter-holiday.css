@@ -192,7 +192,12 @@ header.fixed,
 
 .mobile-app-header .cv-festive-logo-svg,
 .site-header .cv-festive-logo-svg {
+  height: 36px;
+}
+
+aside .cv-brand-festive .cv-festive-logo-svg {
   height: 44px;
+  max-width: 100%;
 }
 
 @media (max-width: 767px) {

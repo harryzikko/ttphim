@@ -81,20 +81,14 @@ html, body {
 .tv-brand-word {
   position: relative;
   display: none;
-  font-size: 28px;
-  font-weight: 900;
-  color: #F8FAFC;
-  letter-spacing: -0.5px;
 }
 
-.tv-santa-hat {
-  position: absolute;
-  top: -15px;
-  left: -10px;
-  width: 22px;
-  height: 22px;
-  transform: rotate(-12deg);
-  pointer-events: none;
+.tv-festive-logo-svg {
+  width: 196px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
 }
 
 .tv-sidebar.expanded {

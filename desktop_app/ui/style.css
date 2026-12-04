@@ -220,26 +220,17 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  justify-content: center;
   user-select: none;
 }
 
-.brand-cine { color: var(--text); }
-.brand-viet { color: var(--primary); }
-
-.santa-hat {
-  position: absolute;
-  top: -13px;
-  left: -9px;
-  width: 24px;
-  height: 24px;
-  transform: rotate(-12deg);
-  pointer-events: none;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+.brand-festive-svg {
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
 }
 
 .subtitle {
