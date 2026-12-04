@@ -95,9 +95,11 @@ class CommunityChatService {
       userName: this.sanitizeText(user.name, 48) || 'Khán giả CineViet',
       userAvatar: typeof user.avatar === 'string' ? user.avatar : '/images/avatar-default.svg',
       userRole: user.role === 'admin' ? 'admin' : 'user',
-      userRank: user.rank && Number.isFinite(user.rank.level)
-        ? { level: user.rank.level, title: user.rank.title, tier: user.rank.tier }
-        : { level: 1, title: 'Tân Binh', tier: 'bronze' },
+      userRank: user.role === 'admin'
+        ? null
+        : (user.rank && Number.isFinite(user.rank.level)
+          ? { level: user.rank.level, title: user.rank.title, tier: user.rank.tier }
+          : { level: 1, title: 'Tân Binh', tier: 'bronze' }),
       isVip: Boolean(user.is_vip),
       text: cleanText,
       nowWatching: safeWatching,

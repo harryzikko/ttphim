@@ -125,6 +125,7 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
     const hlJson = await highlightsRes.json();
     assert.equal(hlJson.status, true);
     assert.ok(Array.isArray(hlJson.data.topComments));
+    assert.ok(Array.isArray(hlJson.data.recentComments));
     assert.ok(Array.isArray(hlJson.data.hotGenres));
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -152,8 +153,11 @@ test('public HTML includes Moment Screenshot controls, Watch Party lobby links, 
   }
 });
 
-test('userRankService computes level badges from real activity counts', () => {
+test('userRankService computes level badges from real activity counts and returns null for admin', () => {
   const { rankForUser } = require('../src/services/userRankService');
+  const adminRank = rankForUser({ history: [{ user_id: 'a1' }], comments: [], watchlist: [], ratings: [] }, { id: 'a1', role: 'admin' });
+  assert.equal(adminRank, null);
+
   const novice = rankForUser({ history: [], comments: [], watchlist: [], ratings: [] }, { id: 'u1' });
   assert.equal(novice.level, 1);
   assert.equal(novice.title, 'Tân Binh');

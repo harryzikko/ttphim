@@ -2,7 +2,7 @@
   'use strict';
 
   var SKIP_PREFIXES = ['/admin', '/operations', '/ads-gate', '/tv'];
-  var CSS_URL = '/css/community-features.css?v=1.0.4';
+  var CSS_URL = '/css/community-features.css?v=1.0.5';
   var CHAT_POLL_MS = 8000;
   var HEARTBEAT_MS = 45000;
   var viewerKeyStorageKey = 'cv_community_viewer_id';
@@ -26,6 +26,10 @@
     var parts = [];
     if (role === 'admin') {
       parts.push('<span class="cv-badge cv-badge-admin" title="Quản trị viên CineViet">QTV</span>');
+      if (isVip) {
+        parts.push('<span class="cv-badge cv-badge-vip" title="Thành viên VIP">VIP</span>');
+      }
+      return parts.join('');
     }
     if (isVip) {
       parts.push('<span class="cv-badge cv-badge-vip" title="Thành viên VIP">VIP</span>');
@@ -38,7 +42,7 @@
           'Lv.' + r.level + ' · ' + esc(r.title || 'Tân Binh') +
         '</span>'
       );
-    } else if (role !== 'admin') {
+    } else {
       parts.push('<span class="cv-badge cv-badge-rank-bronze">Lv.1 · Tân Binh</span>');
     }
     return parts.join('');
@@ -205,9 +209,10 @@
       if (commentsRail) {
         var topComments = Array.isArray(d.topComments) ? d.topComments : [];
         if (!topComments.length) {
-          commentsRail.innerHTML =
-            '<div style="grid-column:1/-1;color:#94A3B8;font-size:13px;">Chưa có bình luận mới. Hãy để lại cảm nhận đầu tiên trên trang phim bạn yêu thích!</div>';
+          commentsRail.style.display = 'none';
+          commentsRail.innerHTML = '';
         } else {
+          commentsRail.style.display = '';
           commentsRail.innerHTML = topComments.slice(0, 4).map(function (c) {
             var link = mobilePrefix ? '/mobile/chi-tiet.html?slug=' + encodeURIComponent(c.movie_slug) : '/phim/' + encodeURIComponent(c.movie_slug);
             var badges = renderBadgesHtml(c.user_role, c.user_rank, false);
@@ -237,7 +242,9 @@
       if (cols) {
         var favSource = (Array.isArray(d.mostFavorited) && d.mostFavorited.length) ? d.mostFavorited : (d.topTrending || []);
         var trendingSource = d.topTrending || [];
-        var genresSource = d.hotGenres || [];
+        var commentItems = (Array.isArray(d.recentComments) && d.recentComments.length)
+          ? d.recentComments
+          : (Array.isArray(d.topComments) ? d.topComments : []);
 
         var renderMovieRows = function (items, suffixFormatter) {
           if (!items.length) return '<div style="font-size:12px;color:#94A3B8;">Chưa có dữ liệu.</div>';
@@ -251,6 +258,29 @@
                 '<div class="cv-hub-row-info">' +
                   '<div class="cv-hub-row-title">' + esc(m.name) + '</div>' +
                   '<div class="cv-hub-row-sub">' + esc(suffixFormatter(m)) + '</div>' +
+                '</div>' +
+              '</a>'
+            );
+          }).join('');
+        };
+
+        var renderRecentCommentsPanel = function (items) {
+          if (!items.length) {
+            return '<div style="font-size:12.5px;color:#94A3B8;line-height:1.5;padding:6px 2px;">Chưa có bình luận mới. Hãy vào một bộ phim bất kỳ để chia sẻ cảm nhận đầu tiên!</div>';
+          }
+          return items.slice(0, 5).map(function (c) {
+            var href = mobilePrefix ? '/mobile/chi-tiet.html?slug=' + encodeURIComponent(c.movie_slug) : detailPrefix + encodeURIComponent(c.movie_slug);
+            var badges = renderBadgesHtml(c.user_role, c.user_rank, false);
+            return (
+              '<a class="cv-hub-row" href="' + esc(href) + '" style="align-items:flex-start;">' +
+                '<img src="' + esc(safeUrl(c.user_avatar || '/images/avatar-default.svg')) + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;margin-top:2px;">' +
+                '<div class="cv-hub-row-info">' +
+                  '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' +
+                    '<span class="cv-hub-row-title" style="max-width:110px;">' + esc(c.user_name) + '</span>' +
+                    badges +
+                  '</div>' +
+                  '<div style="font-size:12px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">“' + esc(c.content) + '”</div>' +
+                  '<div class="cv-hub-row-sub" style="color:#FBBF24;margin-top:1px;">' + esc(c.movie_name) + '</div>' +
                 '</div>' +
               '</a>'
             );
@@ -275,15 +305,9 @@
             '</div>' +
           '</div>' +
           '<div class="cv-hub-panel">' +
-            '<h3><span class="material-symbols-outlined" style="font-size:16px;color:#38BDF8;">sell</span><span>Thể Loại Hot</span></h3>' +
-            '<div class="cv-hub-genre-tags">' +
-              genresSource.map(function (g) {
-                return (
-                  '<a class="cv-hub-genre-tag" href="' + esc(khamPhaPrefix + '?category=' + encodeURIComponent(g.slug)) + '">' +
-                    '<span>' + esc(g.name) + '</span>' +
-                  '</a>'
-                );
-              }).join('') +
+            '<h3><span class="material-symbols-outlined" style="font-size:16px;color:#38BDF8;">chat</span><span>Bình Luận</span></h3>' +
+            '<div class="cv-hub-list">' +
+              renderRecentCommentsPanel(commentItems) +
             '</div>' +
           '</div>';
       }

@@ -54,6 +54,7 @@ function createActivityIndex(db) {
 
 function rankForUser(db, user, activityIndex = null) {
   if (!user?.id) return rankFromXp(0);
+  if (user.role === 'admin') return null;
   const index = activityIndex || createActivityIndex(db);
   const rec = index.get(user.id) || { watched: 0, comments: 0, watchlist: 0, ratings: 0 };
   const xp = (rec.watched * 15) + (rec.comments * 10) + (rec.ratings * 8) + (rec.watchlist * 5) + (user.is_vip ? 150 : 0);

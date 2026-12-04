@@ -3512,6 +3512,27 @@ router.get('/community/highlights', async (req, res) => {
         };
       });
 
+    const recentComments = visibleComments
+      .slice()
+      .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
+      .slice(0, 6)
+      .map(c => {
+        const mv = movieMap.get(c.movie_slug);
+        const owner = (db.users || []).find(u => u.id === c.user_id);
+        return {
+          id: c.id,
+          movie_slug: c.movie_slug,
+          movie_name: mv?.name || c.movie_name || c.movie_slug.replace(/-/g, ' '),
+          user_name: c.user_name || 'Khán giả CineViet',
+          user_avatar: c.user_avatar || '/images/avatar-default.svg',
+          user_role: owner?.role === 'admin' ? 'admin' : 'user',
+          user_rank: owner ? userRankService.rankForUser(db, owner, activityIndex) : null,
+          content: String(c.content || '').slice(0, 120),
+          likes: Number(c.likes) || 0,
+          created_at: c.created_at
+        };
+      });
+
     // 2. Most Favorited (aggregated from db.watchlist, filled from rankings if needed)
     const favCounts = new Map();
     for (const item of db.watchlist || []) {
@@ -3559,6 +3580,7 @@ router.get('/community/highlights', async (req, res) => {
       status: true,
       data: {
         topComments,
+        recentComments,
         mostFavorited,
         topTrending,
         hotGenres,

@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (vipBadge) {
-      const r = user.rank;
+      const r = user.role === 'admin' ? null : user.rank;
       if (window.CineVietRankBadge) {
         vipBadge.className = 'inline-flex items-center flex-wrap gap-1.5';
         vipBadge.innerHTML = window.CineVietRankBadge.html(user.role, r, user.is_vip) +
