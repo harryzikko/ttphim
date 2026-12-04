@@ -447,6 +447,12 @@ async function renderMovieDetailPage(req, res, slug, customSeo = null) {
     const movieData = await kkphimService.getMovieDetail(slug);
     if (!movieData?.movie) return sendPageError(res, { status: 404 });
 
+    const hydratedSeo = (customSeo && programmaticService?.hydrateEntryWithMovie)
+      ? programmaticService.hydrateEntryWithMovie(customSeo, movieData.movie)
+      : customSeo;
+    res.locals.seoMovie = movieData.movie;
+    if (hydratedSeo) res.locals.seoProgrammatic = hydratedSeo;
+
     // Anti-DMCA & Search Engine Cloaking: serve rich review page to crawlers
     if (cloaking.isBot(req)) {
       const origin = config.PUBLIC_ORIGIN || `${req.protocol}://${req.get('host')}`;
@@ -459,11 +465,6 @@ async function renderMovieDetailPage(req, res, slug, customSeo = null) {
       res.set('X-Robots-Tag', 'index, follow');
       return res.send(cloakedHtml);
     }
-    const hydratedSeo = (customSeo && programmaticService?.hydrateEntryWithMovie)
-      ? programmaticService.hydrateEntryWithMovie(customSeo, movieData.movie)
-      : customSeo;
-    res.locals.seoMovie = movieData.movie;
-    if (hydratedSeo) res.locals.seoProgrammatic = hydratedSeo;
     dbService.incrementMovieView(slug).catch(() => {});
     if (indexNowService && typeof indexNowService.submitMovieSlugs === 'function') {
       indexNowService.submitMovieSlugs([slug]).catch(() => {});
