@@ -197,7 +197,13 @@ header.fixed,
 
 @media (max-width: 767px) {
   .cv-festive-logo-svg {
-    height: 42px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cv-festive-logo-svg {
+    height: 31px;
   }
 }
 
