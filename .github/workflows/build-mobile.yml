@@ -175,7 +175,15 @@ jobs:
         working-directory: android_tv
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt: ./gradlew --no-daemon assembleRelease"
+            if ./gradlew --no-daemon assembleRelease; then
+              exit 0
+            fi
+            echo "Gradle build attempt $attempt failed; retrying in 15s..."
+            sleep 15
+          done
+          exit 1
       - name: Organize TV APK
         run: |
           mkdir -p output
@@ -289,7 +297,7 @@ jobs:
     name: Publish Global GitHub Release
     needs: [build-android, build-android-tv, build-ios]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main' && (needs.build-android.result == 'success' || needs.build-android-tv.result == 'success' || needs.build-ios.result == 'success')
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
