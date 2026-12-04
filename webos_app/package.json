@@ -1,6 +1,6 @@
 {
   "name": "cineviet-webos-tv",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "private": true,
   "description": "CineViet LG webOS Smart TV App (Winter Holiday Cinema Edition)",
   "scripts": {

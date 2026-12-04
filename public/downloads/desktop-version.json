@@ -1,7 +1,7 @@
 {
-  "version": "1.0.10",
-  "build": 11,
-  "notes": "• Cập nhật phiên bản mới v1.0.10 (Build 11) — Winter Holiday Cinema Edition cho Android, iOS, Android TV, LG webOS TV, Windows, macOS & Linux\n• Làm mới bộ nhận diện logo Stitch Winter Holiday đồng bộ trên toàn bộ ứng dụng và website\n• Sửa tràn khung giao diện mobile và tối ưu độ ổn định phát 4K HLS",
+  "version": "1.0.11",
+  "build": 12,
+  "notes": "• Cập nhật phiên bản v1.0.11 (Build 12) — Sửa lỗi Banner Mở Ứng Dụng tự hiện khi khởi động chậm dù Admin đã tắt\n• Đồng bộ logo Stitch Winter Holiday trên toàn bộ ứng dụng Mobile, TV & Desktop",
   "windows_url": "https://cineviet.live/downloads/CineViet-Desktop-Setup-Windows-x64.exe",
   "macos_url": "https://cineviet.live/downloads/CineViet-Desktop-macOS.dmg",
   "linux_url": "https://cineviet.live/downloads/CineViet-Desktop-Linux-x64.AppImage"
