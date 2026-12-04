@@ -92,16 +92,11 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
   try {
-    const [lobbyRes, cinemaRes, roomsRes, chatRes, guestPostRes, hbRes, highlightsRes] = await Promise.all([
+    const [lobbyRes, cinemaRes, roomsRes, chatRes, hbRes, highlightsRes] = await Promise.all([
       fetch(`${baseUrl}/xem-chung`),
       fetch(`${baseUrl}/cinema`, { redirect: 'manual' }),
       fetch(`${baseUrl}/api/party/rooms`),
       fetch(`${baseUrl}/api/community/chat`),
-      fetch(`${baseUrl}/api/community/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: 'Khách thử gửi tin' })
-      }),
       fetch(`${baseUrl}/api/community/heartbeat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -109,6 +104,11 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
       }),
       fetch(`${baseUrl}/api/community/highlights`)
     ]);
+    const guestPostRes = await fetch(`${baseUrl}/api/community/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Connection: 'close' },
+      body: JSON.stringify({ text: 'Khách thử gửi tin' })
+    });
 
     assert.equal(lobbyRes.status, 200);
     const lobbyHtml = await lobbyRes.text();
