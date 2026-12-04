@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cineviet/models/app_banner_config.dart';
 
 void main() {
-  test('AppBannerConfig defaults popunderOnClose to true', () {
+  test('AppBannerConfig defaults fail closed (enabled=false) and popunderOnClose to true', () {
     final def = AppBannerConfig.defaults();
+    expect(def.enabled, isFalse);
     expect(def.popunderOnClose, isTrue);
   });
 

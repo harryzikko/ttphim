@@ -2229,7 +2229,7 @@ router.post('/admin/popup-banner', async (req, res) => {
 
 const defaultAppBanner = {
 
-  enabled: true,
+  enabled: false,
 
   title: 'SĂN DEAL SHOPEE GIẢM SỐC 50% - 80%',
 
@@ -2265,6 +2265,7 @@ router.get('/app-banner', async (req, res) => {
 
     const banner = { ...defaultAppBanner, ...(settings.app_banner || {}) };
 
+    res.set('Cache-Control', 'no-store');
     res.json({ status: true, data: banner });
 
   } catch (err) {

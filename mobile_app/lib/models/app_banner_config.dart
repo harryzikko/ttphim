@@ -37,7 +37,7 @@ class AppBannerConfig {
 
   factory AppBannerConfig.defaults() {
     return const AppBannerConfig(
-      enabled: true,
+      enabled: false,
       title: 'SĂN DEAL SHOPEE GIẢM SỐC 50% - 80%',
       description: 'Tự động quét kho Flash Sale Shopee Mall, bắt trọn deal lỗi giá & nhận voucher Freeship 0Đ độc quyền!',
       href: 'https://cineviet.live/ads-gate.html',

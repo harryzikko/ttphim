@@ -40,7 +40,7 @@ class _AppBannerScreenState extends State<AppBannerScreen> {
       final lastShownMs = prefs.getInt('app_banner_last_shown_ms') ?? 0;
 
       final config = await ApiService.getAppBanner().timeout(
-        const Duration(milliseconds: 1800),
+        const Duration(milliseconds: 2500),
         onTimeout: () => AppBannerConfig.defaults(),
       );
 
