@@ -2,7 +2,7 @@
   'use strict';
 
   var SKIP_PREFIXES = ['/admin', '/operations', '/ads-gate', '/tv'];
-  var CSS_URL = '/css/community-features.css?v=1.0.0';
+  var CSS_URL = '/css/community-features.css?v=1.0.1';
   var CHAT_POLL_MS = 8000;
   var HEARTBEAT_MS = 45000;
   var viewerKeyStorageKey = 'cv_community_viewer_id';
@@ -520,16 +520,14 @@
   }
 
   function wireWatchScreenshotButton() {
-    var desktopBtn = document.getElementById('btn-screenshot-ep');
-    if (desktopBtn && !desktopBtn.dataset.cvWired) {
-      desktopBtn.dataset.cvWired = '1';
-      desktopBtn.addEventListener('click', captureWatchMoment);
-    }
-    var mobileBtn = document.getElementById('m-btn-screenshot-ep');
-    if (mobileBtn && !mobileBtn.dataset.cvWired) {
-      mobileBtn.dataset.cvWired = '1';
-      mobileBtn.addEventListener('click', captureWatchMoment);
-    }
+    if (window.__cvScreenshotDelegated) return;
+    window.__cvScreenshotDelegated = true;
+    document.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('#btn-screenshot-ep, #m-btn-screenshot-ep') : null;
+      if (!target) return;
+      e.preventDefault();
+      captureWatchMoment();
+    });
   }
 
   // --------------------------------------------------------------------------

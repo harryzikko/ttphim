@@ -131,13 +131,23 @@ test('API & View routes serve Watch Party lobby, rooms, chat, and highlights cle
   }
 });
 
-test('public HTML includes Moment Screenshot controls and Watch Party lobby links', () => {
+test('public HTML includes Moment Screenshot controls, Watch Party lobby links, and no header Kham Pha link', () => {
   const root = path.resolve(__dirname, '..');
   const indexHtml = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
   const watchHtml = fs.readFileSync(path.join(root, 'public/xem-phim.html'), 'utf8');
   const mWatchHtml = fs.readFileSync(path.join(root, 'public/mobile/xem-phim.html'), 'utf8');
+  const lobbyHtml = fs.readFileSync(path.join(root, 'public/xem-chung.html'), 'utf8');
 
   assert.match(indexHtml, /href="\/xem-chung"/);
+  assert.match(indexHtml, /community-features\.js\?v=1\.0\.1/);
   assert.match(watchHtml, /id="btn-screenshot-ep"/);
+  assert.match(watchHtml, /community-features\.js\?v=1\.0\.1/);
   assert.match(mWatchHtml, /id="m-btn-screenshot-ep"/);
+  assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.1/);
+
+  for (const html of [indexHtml, watchHtml, lobbyHtml]) {
+    const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
+    assert.doesNotMatch(header, /data-path=["']kham-pha["']/i);
+    assert.doesNotMatch(header, />\s*Khám Phá\s*<\/a>/i);
+  }
 });

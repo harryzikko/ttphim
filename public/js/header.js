@@ -106,6 +106,7 @@
     } catch (_) {}
 
     document.querySelectorAll('header nav').forEach(nav => {
+      nav.querySelectorAll('a[data-path="kham-pha"], a[href="/kham-pha"]').forEach(el => el.remove());
       if (!nav.querySelector('[data-path="song-ngu"]')) {
         const cinema = nav.querySelector('a[data-path="chieu-rap"], a[href="/kham-pha?type=chieu-rap"]');
         if (cinema) {
@@ -126,6 +127,17 @@
           shortLink.className = anchor.className;
           shortLink.textContent = 'Short Phim';
           anchor.after(shortLink);
+        }
+      }
+      if (!nav.querySelector('[data-path="xem-chung"], a[href="/xem-chung"]')) {
+        const anchor = nav.querySelector('a[data-path="short-phim"]') || nav.querySelector('a[data-path="song-ngu"]') || nav.querySelector('a[data-path="chieu-rap"]');
+        if (anchor) {
+          const watchPartyLink = document.createElement('a');
+          watchPartyLink.href = '/xem-chung';
+          watchPartyLink.dataset.path = 'xem-chung';
+          watchPartyLink.className = anchor.className;
+          watchPartyLink.textContent = 'Xem Chung';
+          anchor.after(watchPartyLink);
         }
       }
     });
@@ -892,9 +904,9 @@
 
         <div class="h-px bg-surface-container-highest my-2"></div>
 
-        <a href="/kham-pha" class="mobile-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-surface-container transition-colors ${currentPath === '/kham-pha' && !typeParam && !catParam && !countryParam ? 'bg-primary-container text-on-primary-container font-bold shadow' : 'text-on-surface-variant hover:text-on-surface'}">
-          <span class="material-symbols-outlined text-[20px]">explore</span>
-          <span>Khám Phá Toàn Diện</span>
+        <a href="/xem-chung" class="mobile-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-surface-container transition-colors ${currentPath === '/xem-chung' ? 'bg-primary-container text-on-primary-container font-bold shadow' : 'text-secondary hover:text-on-surface'}">
+          <span class="material-symbols-outlined text-[20px]">group</span>
+          <span>Xem Chung (Phòng Phim)</span>
         </a>
 
       </div>

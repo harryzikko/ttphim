@@ -142,12 +142,13 @@
       searchResults.innerHTML = '<div style="font-size:12px;color:#94A3B8;padding:6px;">Đang tìm phim...</div>';
       try {
         var url = keyword
-          ? '/api/search?keyword=' + encodeURIComponent(keyword) + '&limit=8'
+          ? '/api/search?q=' + encodeURIComponent(keyword)
           : '/api/home';
         var res = await fetch(url);
         var json = await res.json();
         var items = [];
-        if (keyword && Array.isArray(json?.data?.items)) items = json.data.items;
+        if (keyword && Array.isArray(json?.data)) items = json.data;
+        else if (keyword && Array.isArray(json?.data?.items)) items = json.data.items;
         else if (keyword && Array.isArray(json?.items)) items = json.items;
         else if (!keyword && json?.spotlights) items = json.spotlights.slice(0, 8);
         else if (!keyword && json?.latest) items = json.latest.slice(0, 8);
