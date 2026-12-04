@@ -169,31 +169,35 @@ header.fixed,
   box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
 }
 
-/* Minimalist Santa Hat perched delicately on CINEVIET brand mark */
+/* Festive Stitch Header Wordmark Lockup (Snow-capped CINEVIET + Santa Sleigh + Snowman) */
 .cv-brand-festive {
   position: relative;
   display: inline-flex;
   align-items: center;
-}
-
-.cv-santa-hat {
-  width: 18px;
-  height: 18px;
-  margin-right: -8px;
-  margin-top: -16px;
-  z-index: 2;
-  pointer-events: none;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
-  transform: rotate(-10deg);
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-@media (max-width: 640px) {
-  .cv-santa-hat {
-    width: 15px;
-    height: 15px;
-    margin-right: -7px;
-    margin-top: -13px;
+.cv-brand-festive:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.22));
+}
+
+.cv-festive-logo-svg {
+  height: 58px;
+  width: auto;
+  display: block;
+  overflow: visible;
+}
+
+.mobile-app-header .cv-festive-logo-svg,
+.site-header .cv-festive-logo-svg {
+  height: 44px;
+}
+
+@media (max-width: 767px) {
+  .cv-festive-logo-svg {
+    height: 42px;
   }
 }
 

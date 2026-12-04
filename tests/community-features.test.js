@@ -141,10 +141,15 @@ test('public HTML includes Moment Screenshot controls, Watch Party lobby links, 
 
   assert.match(indexHtml, /href="\/xem-chung"/);
   assert.match(indexHtml, /community-features\.js\?v=1\.0\.\d+/);
+  assert.match(indexHtml, /winter-holiday\.js\?v=1\.4\.0/);
   assert.match(watchHtml, /id="btn-screenshot-ep"/);
   assert.match(watchHtml, /community-features\.js\?v=1\.0\.\d+/);
   assert.match(mWatchHtml, /id="m-btn-screenshot-ep"/);
   assert.match(mWatchHtml, /community-features\.js\?v=1\.0\.\d+/);
+
+  const winterJs = fs.readFileSync(path.join(root, 'public/js/winter-holiday.js'), 'utf8');
+  assert.match(winterJs, /cv-festive-logo-svg/);
+  assert.match(winterJs, /mountFestiveLogo/);
 
   for (const html of [indexHtml, watchHtml, lobbyHtml]) {
     const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
