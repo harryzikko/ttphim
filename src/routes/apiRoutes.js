@@ -21,6 +21,7 @@ const vodphimService = require('../services/vodphimService');
 const dbService = require('../services/dbService');
 
 const partyService = require('../services/partyService');
+const communityChatService = require('../services/communityChatService');
 
 const personService = require('../services/personService');
 
@@ -3366,128 +3367,218 @@ router.get('/admin/search-movie', async (req, res) => {
 
 // --- Watch Party (Xem Chung) Real-Time API ---
 
-
+// 0. Public Lobby list active rooms
+router.get('/party/rooms', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const rooms = partyService.listPublicRooms();
+  res.json({ status: true, data: rooms, total: rooms.length });
+});
 
 // 1. Create room
-
 router.post('/party/create', requireAuth, async (req, res) => {
-
   try {
-
-    const { movieSlug, movieName, moviePoster, episodeSlug, episodeName, roomName, controlMode } = req.body;
-
+    const { movieSlug, movieName, moviePoster, episodeSlug, episodeName, roomName, controlMode, passcode } = req.body;
     if (!movieSlug) {
-
       return res.status(400).json({ status: false, message: 'Thiếu thông tin phim' });
-
     }
-
     const hostId = req.user.id;
-
     const user = {
-
       id: hostId,
-
       name: req.user.name || 'Chủ Phòng',
-
       avatar: req.user.avatar || null
-
     };
-
     const room = await partyService.createRoom({
-
       movieSlug,
-
       movieName,
-
       moviePoster,
-
       episodeSlug,
-
       episodeName,
-
       user,
-
       roomName,
-
-      controlMode
-
+      controlMode,
+      passcode
     });
-
     const hostMember = room.members?.find(m => m.id === room.hostId) || user;
-
     res.json({ status: true, data: room, user: hostMember });
-
   } catch (err) {
-
     res.status([429, 503].includes(err.status) ? err.status : 500).json({ status: false, message: err.message || 'Lỗi tạo phòng xem' });
-
   }
-
 });
-
-
 
 // 2. Get room info
-
 router.get('/party/:code', async (req, res) => {
-
   const room = await partyService.getRoom(req.params.code);
-
   if (!room) {
-
     return res.status(404).json({ status: false, message: 'Không tìm thấy phòng xem chung hoặc phòng đã hết hạn' });
-
   }
-
   res.set('Cache-Control', 'private, no-store');
-
   const isMember = room.members.some(member => member.id === req.user?.id);
-
   const data = isMember ? partyService.getSafeRoom(room) : {
-
     code: room.code, name: room.name, movieSlug: room.movieSlug,
-
     movieName: room.movieName, moviePoster: room.moviePoster,
-
     episodeSlug: room.episodeSlug, episodeName: room.episodeName,
-
+    hostName: room.hostName, isPrivate: Boolean(room.passcode),
     memberCount: room.members.length
-
   };
-
   res.json({ status: true, data });
-
 });
 
-
-
 // 3. Join room
-
 router.post('/party/:code/join', requireAuth, async (req, res) => {
-
   try {
-
     const user = {
-
       id: req.user.id,
-
       name: req.user.name || 'Khán giả CineViet',
-
       avatar: req.user.avatar || null
-
     };
-
-    const result = await partyService.joinRoom(req.params.code, user);
-
+    const result = await partyService.joinRoom(req.params.code, user, { passcode: req.body?.passcode });
     res.json({ status: true, data: result.room, user: result.user });
-
   } catch (err) {
-
-    res.status(400).json({ status: false, message: err.message || 'Không thể tham gia phòng' });
-
+    res.status(err.status === 403 ? 403 : 400).json({ status: false, code: err.code || undefined, message: err.message || 'Không thể tham gia phòng' });
   }
+});
 
+// --- Global Community Chat & Highlights ---
+let communityHighlightsCache = { time: 0, payload: null };
+
+router.get('/community/chat', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  res.json({
+    status: true,
+    onlineCount: Math.max(1, communityChatService.getOnlineCount()),
+    activeRoomsCount: partyService.listPublicRooms().length,
+    messages: communityChatService.getMessages(req.query.limit)
+  });
+});
+
+router.post('/community/chat', requireAuth, (req, res) => {
+  try {
+    const msg = communityChatService.postMessage(req.user, {
+      text: req.body?.text,
+      nowWatching: req.body?.nowWatching
+    });
+    res.json({ status: true, data: msg, onlineCount: Math.max(1, communityChatService.getOnlineCount()) });
+  } catch (err) {
+    res.status(err.status || 400).json({ status: false, message: err.message || 'Không thể gửi tin nhắn' });
+  }
+});
+
+router.post('/community/heartbeat', (req, res) => {
+  const viewerKey = req.user?.id || req.headers['x-viewer-id'] || req.ip || 'guest';
+  const result = communityChatService.heartbeat(viewerKey, {
+    movieSlug: req.body?.movieSlug,
+    movieName: req.body?.movieName
+  });
+  res.json({
+    status: true,
+    onlineCount: Math.max(1, result.onlineCount),
+    activeRoomsCount: partyService.listPublicRooms().length
+  });
+});
+
+router.get('/community/highlights', async (req, res) => {
+  try {
+    const now = Date.now();
+    if (communityHighlightsCache.payload && now - communityHighlightsCache.time < 60000) {
+      res.set('Cache-Control', 'public, max-age=30');
+      return res.json(communityHighlightsCache.payload);
+    }
+
+    const [db, home] = await Promise.all([
+      dbService.read(),
+      kkphimService.getHomeData().catch(() => ({}))
+    ]);
+
+    const allMovies = Object.values(home || {})
+      .flatMap(arr => Array.isArray(arr) ? arr : [])
+      .filter(m => m && m.slug);
+    const movieMap = new Map();
+    for (const m of allMovies) {
+      if (!movieMap.has(m.slug)) movieMap.set(m.slug, m);
+    }
+
+    // 1. Top Comments (non-hidden, sorted by likes + replies then recency)
+    const visibleComments = (db.comments || []).filter(c => c && !c.hidden && c.content && !c.is_spoil);
+    const topComments = visibleComments
+      .slice()
+      .sort((a, b) => ((Number(b.likes) || 0) * 3 + (b.replies?.length || 0) * 2) - ((Number(a.likes) || 0) * 3 + (a.replies?.length || 0) * 2) || Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
+      .slice(0, 8)
+      .map(c => {
+        const mv = movieMap.get(c.movie_slug);
+        return {
+          id: c.id,
+          movie_slug: c.movie_slug,
+          movie_name: mv?.name || c.movie_name || c.movie_slug.replace(/-/g, ' '),
+          movie_poster: mv?.poster_url || mv?.thumb_url || '',
+          user_name: c.user_name || 'Khán giả CineViet',
+          user_avatar: c.user_avatar || '/images/avatar-default.svg',
+          content: String(c.content || '').slice(0, 140),
+          likes: Number(c.likes) || 0,
+          repliesCount: Array.isArray(c.replies) ? c.replies.length : 0,
+          created_at: c.created_at
+        };
+      });
+
+    // 2. Most Favorited (aggregated from db.watchlist, filled from rankings if needed)
+    const favCounts = new Map();
+    for (const item of db.watchlist || []) {
+      if (!item?.movie_slug) continue;
+      const existing = favCounts.get(item.movie_slug) || {
+        slug: item.movie_slug,
+        name: item.movie_name || movieMap.get(item.movie_slug)?.name || item.movie_slug,
+        poster_url: item.poster_url || movieMap.get(item.movie_slug)?.poster_url || movieMap.get(item.movie_slug)?.thumb_url || '',
+        count: 0
+      };
+      existing.count += 1;
+      favCounts.set(item.movie_slug, existing);
+    }
+    const mostFavorited = [...favCounts.values()]
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    // 3. Top Trending from live rankings / latest
+    const topTrending = (Array.isArray(home?.rankings) && home.rankings.length ? home.rankings : allMovies)
+      .slice(0, 5)
+      .map(m => ({
+        slug: m.slug,
+        name: m.name,
+        origin_name: m.origin_name || '',
+        poster_url: m.poster_url || m.thumb_url || '',
+        episode_current: m.episode_current || m.quality || 'HD',
+        year: m.year || ''
+      }));
+
+    // 4. Hot Genres (derived from real catalog categories present in home sections)
+    const genreCounts = new Map();
+    for (const m of allMovies) {
+      for (const cat of m.category || []) {
+        if (!cat?.slug || !cat?.name) continue;
+        const entry = genreCounts.get(cat.slug) || { slug: cat.slug, name: cat.name, count: 0 };
+        entry.count += 1;
+        genreCounts.set(cat.slug, entry);
+      }
+    }
+    const hotGenres = [...genreCounts.values()]
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    const payload = {
+      status: true,
+      data: {
+        topComments,
+        mostFavorited,
+        topTrending,
+        hotGenres,
+        activeRoomsCount: partyService.listPublicRooms().length,
+        onlineCount: Math.max(1, communityChatService.getOnlineCount())
+      }
+    };
+    communityHighlightsCache = { time: now, payload };
+    res.set('Cache-Control', 'public, max-age=30');
+    res.json(payload);
+  } catch (err) {
+    res.status(500).json({ status: false, message: 'Không thể tải dữ liệu cộng đồng' });
+  }
 });
 
 

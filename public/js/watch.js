@@ -3410,11 +3410,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnSubmitJoin.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Đang tham gia...</span>`;
 
         try {
-          const res = await API.joinPartyRoom(code, {
+          let res = await API.joinPartyRoom(code, {
             userName: u.name,
             avatar: u.avatar,
             userId: u.id
           });
+
+          if (!res.status && res.code === 'PASSCODE_REQUIRED') {
+            const passcode = window.prompt('Phòng này yêu cầu mật khẩu. Nhập mật khẩu phòng:');
+            if (passcode !== null) {
+              res = await API.joinPartyRoom(code, {
+                userName: u.name,
+                avatar: u.avatar,
+                userId: u.id,
+                passcode
+              });
+            }
+          }
 
           if (res.status && res.data) {
             closeModal();

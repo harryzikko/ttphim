@@ -91,6 +91,17 @@
     document.body.appendChild(container);
   }
 
+  function mountCommunityFeatures() {
+    var path = (window.location && window.location.pathname) || '';
+    if (SKIP_SNOW_PREFIXES.some(function (prefix) { return path.indexOf(prefix) === 0; })) return;
+    if (path.indexOf('/tv') === 0) return;
+    if (document.querySelector('script[src*="/js/community-features.js"]')) return;
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = '/js/community-features.js?v=1.0.0';
+    document.body.appendChild(script);
+  }
+
   function initWinterHoliday() {
     if (document.body) {
       document.body.classList.add('cv-winter-holiday');
@@ -98,6 +109,7 @@
     mountStringLights();
     mountSantaHat();
     mountSnowfall();
+    mountCommunityFeatures();
   }
 
   if (document.readyState === 'loading') {

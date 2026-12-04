@@ -62,6 +62,7 @@ class PartyService {
       hostId: room.hostId,
       hostName: room.hostName,
       controlMode: room.controlMode, // 'host_only' | 'free_for_all'
+      isPrivate: Boolean(room.passcode),
       isPlaying: room.isPlaying,
       currentTime: room.currentTime,
       members: room.members,
@@ -73,9 +74,34 @@ class PartyService {
   }
 
   /**
+   * List active Watch Party rooms for public lobby
+   */
+  listPublicRooms() {
+    this.cleanupIdleRooms();
+    return [...this.rooms.values()]
+      .map(room => ({
+        code: room.code,
+        name: room.name,
+        movieSlug: room.movieSlug,
+        movieName: room.movieName,
+        moviePoster: room.moviePoster,
+        episodeSlug: room.episodeSlug,
+        episodeName: room.episodeName,
+        hostName: room.hostName,
+        memberCount: room.members.length,
+        controlMode: room.controlMode,
+        isPrivate: Boolean(room.passcode),
+        isPlaying: room.isPlaying,
+        createdAt: room.createdAt,
+        lastActive: room.lastActive
+      }))
+      .sort((a, b) => (b.memberCount - a.memberCount) || (b.lastActive - a.lastActive));
+  }
+
+  /**
    * Create a new Watch Party Room
    */
-  createRoom({ movieSlug, movieName, moviePoster, episodeSlug, episodeName, user, roomName, controlMode }) {
+  createRoom({ movieSlug, movieName, moviePoster, episodeSlug, episodeName, user, roomName, controlMode, passcode }) {
     this.cleanupIdleRooms();
     const userId = user?.id || `user_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
     const hostedRooms = [...this.rooms.values()].filter(room => room.hostId === userId).length;
@@ -88,6 +114,7 @@ class PartyService {
     const code = this.generateRoomCode();
     const userName = user?.name || 'Chủ Phòng';
     const userAvatar = user?.avatar || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAPbHo0WbRHUQwGQOjadraD_tAk7XQUGjJQPQDSvK5RZfRCVSUufHkI5ytr1RnoudWNDKzqxm86HwkNOfZhdJ6gH5wUBF8Hu6sx3uE-8dvCv61CH5Sl6_6rcVCCUeOGM4Ub3reCBWB2-ittRPKQslAi-yOnv0WlNzjOskqtQAYGefgmgohy9WNwv1lISujIp8aIK3M0rynROP6yxRZcTMSyWswRJsdzf7K4DhDzjq8';
+    const cleanPasscode = typeof passcode === 'string' ? passcode.trim().slice(0, 24) : '';
 
     const hostMember = {
       id: userId,
@@ -115,6 +142,7 @@ class PartyService {
       hostId: userId,
       hostName: userName,
       controlMode: controlMode === 'free_for_all' ? 'free_for_all' : 'host_only',
+      passcode: cleanPasscode,
       isPlaying: false,
       currentTime: 0,
       members: [hostMember],
@@ -141,7 +169,7 @@ class PartyService {
   /**
    * Join an existing room
    */
-  joinRoom(code, user) {
+  joinRoom(code, user, options = {}) {
     const room = this.getRoom(code);
     if (!room) {
       throw new Error('Phòng xem chung không tồn tại hoặc đã kết thúc');
@@ -152,6 +180,12 @@ class PartyService {
     const userAvatar = user?.avatar || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDmV0kJ3rLlFchh-aGILVOr-pQbdtHs2qQKQtkeKftGRHjg2nb7ii3xkFe2aJA7-Gldl5BqHuj4L_uiVmqQyW9CCgKPrUz_MCzKjGtUsI1R3dM0r3vXdhkgOsKaL_SVbs9gl7b2sTWQGr3VphY1X_pUChBkXZ-KPQtC6HeaIV7uxpjuEKEltMKcvR78AOcVjnQlk989xeMDULyOev-eHEjgdEO-N14MVTh2oQR_E3A';
 
     let member = room.members.find(m => m.id === userId);
+    if (!member && room.passcode) {
+      const provided = typeof options.passcode === 'string' ? options.passcode.trim() : '';
+      if (!provided || provided !== room.passcode) {
+        throw Object.assign(new Error('Phòng yêu cầu mật khẩu chính xác để tham gia'), { code: 'PASSCODE_REQUIRED', status: 403 });
+      }
+    }
     const isNew = !member;
 
     if (!member) {

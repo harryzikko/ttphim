@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>Xem Chung CineViet — Phòng Xem Phim Trực Tuyến Cùng Bạn Bè</title>
+  <meta name="description" content="Tham gia phòng Xem Chung đồng bộ thời gian thực, trò chuyện cùng cộng đồng và tận hưởng điện ảnh mùa lễ hội trên CineViet."/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="alternate icon" href="/favicon.ico"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/custom.css?v=3.2.2"/>
+  <link rel="stylesheet" href="/css/site-footer.css?v=1.0.1"/>
+  <link rel="stylesheet" href="/css/winter-holiday.css?v=1.2.0"/>
+  <link rel="stylesheet" href="/css/community-features.css?v=1.0.0"/>
+</head>
+<body class="bg-background text-on-surface antialiased cv-winter-holiday">
+  <header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]">
+    <div style="height:80px;max-width:1600px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div style="display:flex;align-items:center;gap:24px;">
+        <a href="/" style="text-decoration:none;font-family:'Montserrat',sans-serif;font-size:20px;font-weight:900;color:#F8FAFC;letter-spacing:0.04em;">
+          CINE<span style="color:#E50914;">VIET</span>
+        </a>
+        <nav style="display:flex;align-items:center;gap:14px;font-size:14px;font-weight:600;">
+          <a href="/" style="color:#CBD5E1;text-decoration:none;">Trang Chủ</a>
+          <a href="/kham-pha" style="color:#CBD5E1;text-decoration:none;">Khám Phá</a>
+          <a href="/xem-chung" style="color:#38BDF8;text-decoration:none;font-weight:800;">Xem Chung</a>
+          <a href="/short-phim" style="color:#FBBF24;text-decoration:none;">Short Phim</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="/tai-ung-dung" style="padding:8px 14px;border-radius:999px;background:rgba(27,34,54,0.9);border:1px solid rgba(56,189,248,0.35);color:#E0F2FE;font-size:12.5px;font-weight:700;text-decoration:none;">Tải App</a>
+        <a href="/auth" id="lobby-auth-link" style="padding:8px 14px;border-radius:999px;background:#E50914;color:#FFFFFF;font-size:12.5px;font-weight:700;text-decoration:none;">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cv-lobby-main">
+    <section class="cv-lobby-hero">
+      <div class="cv-lobby-hero-copy">
+        <span class="cv-lobby-pill">❄️ Rạp Phim Online Đồng Bộ Thời Gian Thực</span>
+        <h1>Sảnh Phòng Xem Chung CineViet</h1>
+        <p>Tạo phòng xem cùng bạn bè, đồng bộ từng giây phát phim, thả cảm xúc và trò chuyện trực tiếp. Hoặc tham gia ngay một phòng công khai đang chiếu bên dưới.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <span class="cv-lobby-pill" id="lobby-live-stats">🟢 0 phòng đang mở</span>
+        <button type="button" id="btn-open-create-room" class="cv-lobby-btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
+          <span>Tạo Phòng Xem Mới</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="cv-lobby-controls" aria-label="Tìm và tham gia nhanh phòng Xem Chung">
+      <form id="lobby-quick-join-form" class="cv-lobby-join-form">
+        <input id="lobby-join-code" class="cv-lobby-input" type="text" placeholder="Nhập mã phòng (VD: KP-8492)..." maxlength="16" style="width:220px;text-transform:uppercase;font-family:ui-monospace,monospace;font-weight:700;"/>
+        <input id="lobby-join-passcode" class="cv-lobby-input" type="password" placeholder="Mật khẩu (nếu có)" maxlength="24" style="width:170px;"/>
+        <button type="submit" class="cv-lobby-btn-secondary">
+          <span class="material-symbols-outlined" style="font-size:18px;">login</span>
+          <span>Vào Phòng Ngay</span>
+        </button>
+      </form>
+      <button type="button" id="lobby-refresh-btn" class="cv-lobby-btn-secondary" title="Làm mới danh sách phòng">
+        <span class="material-symbols-outlined" style="font-size:18px;">refresh</span>
+        <span>Làm mới</span>
+      </button>
+    </section>
+
+    <section aria-label="Danh sách phòng Xem Chung đang hoạt động">
+      <div id="lobby-rooms-grid" class="cv-lobby-grid">
+        <div class="cv-lobby-empty">Đang tải danh sách phòng Xem Chung...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="lobby-create-modal" class="cv-lobby-modal-backdrop" aria-hidden="true">
+    <div class="cv-lobby-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h2 style="margin:0;font-family:'Montserrat',sans-serif;font-size:18px;font-weight:800;">🎥 Tạo Phòng Xem Chung Mới</h2>
+        <button type="button" id="lobby-modal-close" style="background:none;border:none;color:#94A3B8;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="lobby-movie-search" style="display:block;font-size:12px;color:#CBD5E1;font-weight:700;margin-bottom:4px;">1. Tìm phim muốn chiếu</label>
+          <div style="display:flex;gap:8px;">
+            <input id="lobby-movie-search" class="cv-lobby-input" type="text" placeholder="Nhập tên phim (VD: Đào Phở, Conan, Mai)..." style="flex:1;"/>
+            <button type="button" id="lobby-movie-search-btn" class="cv-lobby-btn-secondary">Tìm</button>
+          </div>
+          <div id="lobby-search-results" class="cv-lobby-search-results"></div>
+          <input id="lobby-selected-slug" type="hidden"/>
+          <input id="lobby-selected-name" type="hidden"/>
+          <input id="lobby-selected-poster" type="hidden"/>
+          <div id="lobby-selected-preview" style="margin-top:6px;font-size:12px;color:#38BDF8;font-weight:600;"></div>
+        </div>
+
+        <div>
+          <label for="lobby-room-name" style="display:block;font-size:12px;color:#CBD5E1;font-weight:700;margin-bottom:4px;">2. Tên phòng</label>
+          <input id="lobby-room-name" class="cv-lobby-input" type="text" placeholder="VD: Cày phim đêm Giáng Sinh cùng hội bạn" maxlength="80" style="width:100%;box-sizing:border-box;"/>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="lobby-control-mode" style="display:block;font-size:12px;color:#CBD5E1;font-weight:700;margin-bottom:4px;">Quyền điều khiển</label>
+            <select id="lobby-control-mode" class="cv-lobby-input" style="width:100%;">
+              <option value="host_only">Chỉ chủ phòng</option>
+              <option value="free_for_all">Mọi người tự do</option>
+            </select>
+          </div>
+          <div>
+            <label for="lobby-room-passcode" style="display:block;font-size:12px;color:#CBD5E1;font-weight:700;margin-bottom:4px;">Mật khẩu (tùy chọn)</label>
+            <input id="lobby-room-passcode" class="cv-lobby-input" type="password" placeholder="Để trống = Công khai" maxlength="24" style="width:100%;box-sizing:border-box;"/>
+          </div>
+        </div>
+
+        <button type="button" id="lobby-submit-create" class="cv-lobby-btn-primary" style="justify-content:center;padding:12px 18px;margin-top:6px;">
+          <span>Khởi Tạo Phòng & Bắt Đầu Chiếu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="cv-footer" aria-label="Thông tin CineViet">
+    <div class="cv-footer-inner">
+      <div class="cv-footer-intro"><a class="cv-footer-brand" href="/" aria-label="CineViet - Trang chủ">Cine<span>Viet</span></a><p>Khám phá phim hay. Lưu câu chuyện bạn thích. Xem tiếp khi thuận tiện.</p><a class="cv-footer-email" href="mailto:admin@cineviet.live">admin@cineviet.live</a><span class="cv-footer-note">Hỗ trợ · Góp ý · Yêu cầu bản quyền</span><a class="cv-footer-telegram" href="https://t.me/cinevietlivee" target="_blank" rel="noopener noreferrer" aria-label="Tham gia kênh Telegram chính thức CineViet"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg><span>Kênh Telegram @cinevietlivee</span></a></div>
+      <nav class="cv-footer-nav" aria-label="Liên kết cuối trang"><div class="cv-footer-group"><h2>Khám phá</h2><ul><li><a href="/kham-pha?type=phim-bo">Phim bộ</a></li><li><a href="/kham-pha?type=phim-le">Phim lẻ</a></li><li><a href="/kham-pha?type=chieu-rap">Chiếu rạp</a></li><li><a href="/kham-pha?type=song-ngu">Song Ngữ</a></li><li><a href="/kham-pha?type=hoat-hinh">Anime &amp; hoạt hình</a></li><li><a href="/kham-pha?type=tv-shows">TV Show</a></li></ul></div><div class="cv-footer-group"><h2>Thư viện của bạn</h2><ul><li><a href="/danh-sach?tab=watchlist">Yêu thích</a></li><li><a href="/danh-sach?tab=continue">Xem tiếp</a></li><li><a href="/danh-sach?tab=history">Lịch sử xem</a></li><li><a href="/tai-khoan">Tài khoản</a></li></ul></div><div class="cv-footer-group"><h2>CineViet &amp; hỗ trợ</h2><ul><li><a href="/gioi-thieu">Giới thiệu</a></li><li><a href="/tro-giup">Trợ giúp</a></li><li><a href="/lien-he">Liên hệ &amp; báo lỗi</a></li><li><a href="/dieu-khoan">Điều khoản sử dụng</a></li><li><a href="/quyen-rieng-tu">Quyền riêng tư</a></li><li><a href="/ban-quyen">Bản quyền</a></li></ul></div></nav>
+      <div class="cv-footer-bottom"><p>© 2026 CineViet</p><p>Chất lượng và khả năng phát phụ thuộc nguồn, thiết bị và kết nối. Nội dung bên thứ ba thuộc các chủ thể quyền tương ứng.</p><button type="button" class="cv-footer-top" data-footer-top hidden>Về đầu trang <span aria-hidden="true">↑</span></button></div>
+    </div>
+  </footer>
+  <script defer src="/js/api.js?v=3.6.9"></script>
+  <script defer src="/js/site-footer.js?v=1.0.0"></script>
+  <script defer src="/js/winter-holiday.js?v=1.2.1"></script>
+  <script defer src="/js/watch-party-lobby.js?v=1.0.0"></script>
+</body>
+</html>

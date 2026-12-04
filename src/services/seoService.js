@@ -16,6 +16,10 @@ const pages = {
     'Short Phim — Phim Ngắn Dọc Full HD Vietsub & Lồng Tiếng | CineViet',
     'Xem phim ngắn Drama tổng tài, cổ đại, xuyên không, trọng sinh chuẩn 1080p HLS với phụ đề tiếng Việt, hỗ trợ tập lẻ và bản Full.'
   ],
+  '/xem-chung': [
+    'Xem Chung CineViet — Phòng Xem Phim Trực Tuyến Cùng Bạn Bè | CineViet',
+    'Tham gia phòng Xem Chung đồng bộ thời gian thực, trò chuyện cùng cộng đồng và tận hưởng điện ảnh mùa lễ hội trên CineViet.'
+  ],
   '/tai-ung-dung': [
     'Tải App CineViet — Android, iOS, Smart TV & Desktop | CineViet',
     'Tải ứng dụng CineViet chính thức cho Android (APK), iPhone/iPad (IPA), Android TV và Máy tính (Windows, macOS, Linux).'
