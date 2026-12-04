@@ -626,12 +626,16 @@ body.m-web-fs-active #cv-community-chat-root,
   border: 1px solid var(--cv-cf-border);
   padding: 22px;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 @media (max-width: 767px) {
   .cv-community-hub {
-    margin: 0 16px;
-    padding: 16px;
+    margin: 0;
+    padding: 14px;
   }
 }
 
@@ -701,6 +705,8 @@ body.m-web-fs-active #cv-community-chat-root,
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 1100px) {
@@ -796,11 +802,13 @@ body.m-web-fs-active #cv-community-chat-root,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 960px) {
   .cv-hub-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -809,6 +817,10 @@ body.m-web-fs-active #cv-community-chat-root,
   background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.07);
   padding: 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .cv-hub-panel h3 {

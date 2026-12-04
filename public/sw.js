@@ -1,5 +1,5 @@
 // CineViet - PWA Service Worker
-const CACHE_NAME = 'cineviet-pwa-v1.6';
+const CACHE_NAME = 'cineviet-pwa-v1.7';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/favicon.svg',

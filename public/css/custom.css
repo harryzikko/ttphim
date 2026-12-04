@@ -16,6 +16,12 @@ header.fixed > div > div:last-child { flex-shrink: 0; }
 html {
   scrollbar-width: thin;
   scrollbar-color: #242C44 #090D16;
+  overflow-x: clip;
+  max-width: 100%;
+}
+body {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 ::-webkit-scrollbar {
@@ -951,9 +957,18 @@ header .relative.hidden.md\:flex input:focus {
 
 /* Mobile Header Container & Icons Padding Tuning */
 @media (max-width: 768px) {
+  header.fixed {
+    max-width: 100vw;
+    overflow: visible;
+  }
   header > div.px-gutter {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 8px !important;
+  }
+  header > div > div:first-child {
+    gap: 8px !important;
+    min-width: 0;
   }
   header button[aria-label="Thông báo"] {
     padding: 4px !important;

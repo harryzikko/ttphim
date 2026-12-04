@@ -339,7 +339,7 @@ test('public/short-phim.html renders grid + 9:16 player safely against XSS and h
     assert.equal(headerShortPill.getAttribute('href'), '/short-phim');
     assert.equal(headerShortPill.classList.contains('is-active'), true);
     const indexHtml = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-    assert.ok(indexHtml.includes('/js/header.js?v=3.4.0'));
+    assert.ok(indexHtml.includes('/js/header.js?v=3.6.0'));
     assert.ok(indexHtml.includes('/css/custom.css?v=3.2.2'));
 
     // Check XSS safety in grid & poster error fallback (ep1 -> visual badge)
