@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'app_config.dart';
 import 'session_service.dart';
@@ -8,13 +10,31 @@ class BackendService {
 
   static void setClientForTesting(http.Client value) => client = value;
 
+  static String _detectClientOs() {
+    if (kIsWeb) return 'web';
+    try {
+      if (Platform.isIOS) return 'ios';
+      if (Platform.isAndroid) return 'android';
+      if (Platform.isMacOS) return 'macos';
+      if (Platform.isWindows) return 'windows';
+      if (Platform.isLinux) return 'linux';
+    } catch (_) {}
+    return 'native';
+  }
+
   static Future<Map<String, dynamic>?> request(String path, {
     Map<String, String>? query, Map<String, dynamic>? body, String? token,
   }) async {
     if (!AppConfig.hasBackend) return null;
     final credential = token ?? await SessionService.getToken();
-    final headers = <String, String>{'Content-Type': 'application/json', 'X-Client-Type': 'native',
-      if (credential != null) 'Authorization': 'Bearer $credential'};
+    final clientOs = _detectClientOs();
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'X-Client-Type': 'native',
+      'X-Client-OS': clientOs,
+      'User-Agent': 'CineVietMobile/1.0 ($clientOs)',
+      if (credential != null) 'Authorization': 'Bearer $credential',
+    };
     final uri = AppConfig.backendUri(path, query);
     http.Response response;
     try {

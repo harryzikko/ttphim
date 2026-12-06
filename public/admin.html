@@ -15,7 +15,8 @@
   <script defer src="/js/admin-sources.js?v=1.1.0"></script>
   <script defer src="/js/admin-social.js?v=1.3.0"></script>
   <script defer src="/js/admin-growth.js?v=1.0.0"></script>
-  <link rel="stylesheet" href="/css/site-0b7e5c2c2091.css?v=4747d6df78b3">
+  <script defer src="/js/admin-platforms.js?v=1.0.0"></script>
+  <link rel="stylesheet" href="/css/site-0b7e5c2c2091.css?v=5490207b8a48">
   
   <link rel="stylesheet" href="/css/custom.css?v=3.2.2">
 <link rel="stylesheet" href="/css/winter-holiday.css?v=1.4.1">
@@ -183,6 +184,17 @@
           </div>
         </div>
 
+        <!-- Người Đang Sử Dụng Theo Nền Tảng -->
+        <div id="dashboard-platform-usage-section" class="p-6 rounded-2xl bg-surface-container border border-surface-container-highest/60 space-y-5 shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-lg text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">devices</span> Người Đang Sử Dụng Theo Nền Tảng
+            </h3>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Đang tải...</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-on-surface-variant">Đang nạp số liệu nền tảng...</div>
+        </div>
+
         <!-- System & Actions -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 p-6 rounded-2xl bg-surface-container border border-surface-container-highest/60 space-y-4">
@@ -294,6 +306,16 @@
               <div id="analytics-ram-usage" class="text-3xl font-black font-display text-purple-400">--</div>
               <p id="analytics-uptime-text" class="text-xs text-on-surface-variant mt-1">Uptime: --</p>
             </div>
+          </div>
+        </div>
+
+        <!-- Người Đang Sử Dụng Theo Nền Tảng (Analytics) -->
+        <div id="analytics-platform-usage-section" class="p-6 rounded-2xl bg-surface-container border border-surface-container-highest/60 space-y-5 shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-lg text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">devices</span> Người Đang Sử Dụng Theo Nền Tảng
+            </h3>
+            <span class="text-xs text-on-surface-variant">Đang tải...</span>
           </div>
         </div>
 

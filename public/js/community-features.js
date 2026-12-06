@@ -52,6 +52,26 @@
     html: renderBadgesHtml
   };
 
+  function getClientPlatformInfo() {
+    try {
+      var navPlat = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+      var ua = String(navigator.userAgent || '').toLowerCase();
+      if (window.__CINEVIET_DESKTOP__ || window.__TAURI__ || window.__TAURI_INTERNALS__ || window.__TAURI_METADATA__) {
+        var os = 'windows';
+        if (navPlat.indexOf('mac') >= 0 || ua.indexOf('mac') >= 0) os = 'macos';
+        else if (navPlat.indexOf('linux') >= 0 || ua.indexOf('linux') >= 0 || ua.indexOf('x11') >= 0) os = 'linux';
+        return { clientType: 'desktop', clientOs: os };
+      }
+      if (window.Capacitor || window.location?.protocol === 'capacitor:') {
+        var mobOs = (typeof window.Capacitor?.getPlatform === 'function')
+          ? String(window.Capacitor.getPlatform()).toLowerCase()
+          : ((/iphone|ipad|ipod/.test(ua) || window.location?.protocol === 'capacitor:') ? 'ios' : 'android');
+        return { clientType: 'mobile', clientOs: mobOs === 'ios' ? 'ios' : 'android' };
+      }
+    } catch (_) {}
+    return { clientType: 'web', clientOs: '' };
+  }
+
   function getStoredUser() {
     try {
       var raw = localStorage.getItem('kk_user');
@@ -555,14 +575,24 @@
     async function sendHeartbeat() {
       try {
         var watching = getNowWatchingPayload();
+        var clientMeta = getClientPlatformInfo();
+        var headers = {
+          'Content-Type': 'application/json',
+          'X-Viewer-Id': getViewerId()
+        };
+        if (clientMeta.clientType && clientMeta.clientType !== 'web') {
+          headers['X-Client-Type'] = clientMeta.clientType;
+        }
+        if (clientMeta.clientOs) {
+          headers['X-Client-OS'] = clientMeta.clientOs;
+        }
+        var payload = watching ? { movieSlug: watching.slug, movieName: watching.name } : {};
+        if (clientMeta.clientOs) payload.clientPlatform = clientMeta.clientOs;
         var res = await fetch('/api/community/heartbeat', {
           method: 'POST',
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Viewer-Id': getViewerId()
-          },
-          body: JSON.stringify(watching ? { movieSlug: watching.slug, movieName: watching.name } : {})
+          headers: headers,
+          body: JSON.stringify(payload)
         });
         var data = await res.json();
         if (data?.status) updateCounters(data.onlineCount, data.activeRoomsCount);

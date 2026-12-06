@@ -22,6 +22,7 @@ const dbService = require('../services/dbService');
 
 const partyService = require('../services/partyService');
 const communityChatService = require('../services/communityChatService');
+const platformUsageService = require('../services/platformUsageService');
 const userRankService = require('../services/userRankService');
 
 const personService = require('../services/personService');
@@ -1281,6 +1282,8 @@ router.get('/admin/stats', async (req, res) => {
 
     };
 
+    stats.platformUsage = platformUsageService.getSummary();
+
     res.json({ status: true, data: stats });
 
   } catch (err) {
@@ -1292,6 +1295,11 @@ router.get('/admin/stats', async (req, res) => {
 });
 
 
+
+router.get('/admin/platform-usage', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ status: true, data: platformUsageService.getSummary() });
+});
 
 // Admin: Get all users
 

@@ -13,6 +13,7 @@ const viewRoutes = require('./routes/viewRoutes');
 const dbService = require('./services/dbService');
 const partyService = require('./services/partyService');
 const communityChatService = require('./services/communityChatService');
+const platformUsageService = require('./services/platformUsageService');
 const metrics = require('./services/metricsService');
 const backups = require('./services/backupService');
 const sourceMonitor = require('./services/sourceMonitorService');
@@ -70,6 +71,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(cookieParser());
 app.use(metrics.middleware);
+app.use(platformUsageService.middleware);
 
 app.get('/api/ready', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -201,6 +203,7 @@ async function start() {
     await Promise.allSettled([backups.drain(), sourceMonitor.drain()]);
     await dbService.operationQueue;
     await communityChatService.flush().catch(() => {});
+    await platformUsageService.flush().catch(() => {});
     await metrics.flush().catch(() => {});
     await dbService.close();
     clearTimeout(deadline);

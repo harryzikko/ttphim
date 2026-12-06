@@ -74,6 +74,8 @@ data/clipped_history.json
 data/youtube_pending.json
 data/community-chat.json
 data/community-chat.json.*.tmp
+data/platform-usage.json
+data/platform-usage.json.*.tmp
 public/clips/
 search_tokens.py
 

@@ -25,6 +25,28 @@ function getDesktopClientType() {
     if (window.__CINEVIET_DESKTOP__ || window.__TAURI__ || window.__TAURI_INTERNALS__ || window.__TAURI_METADATA__) {
       return 'desktop';
     }
+    if (window.Capacitor || window.location?.protocol === 'capacitor:') {
+      return 'mobile';
+    }
+  } catch (_) {}
+  return '';
+}
+function getClientOsHeader(clientType) {
+  try {
+    const navPlat = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    const ua = String(navigator.userAgent || '').toLowerCase();
+    if (clientType === 'desktop') {
+      if (navPlat.includes('mac') || ua.includes('mac')) return 'macos';
+      if (navPlat.includes('linux') || ua.includes('linux') || ua.includes('x11')) return 'linux';
+      return 'windows';
+    }
+    if (clientType === 'mobile') {
+      if (typeof window.Capacitor?.getPlatform === 'function') {
+        const plat = String(window.Capacitor.getPlatform()).toLowerCase();
+        if (plat === 'ios' || plat === 'android') return plat;
+      }
+      return /iphone|ipad|ipod/.test(ua) || window.location?.protocol === 'capacitor:' ? 'ios' : 'android';
+    }
   } catch (_) {}
   return '';
 }
@@ -53,6 +75,7 @@ const API = {
     if (mutation && accountIdentityChanged) return { status: false, httpStatus: 409, code: 'ACCOUNT_CHANGED', message: 'Tài khoản đã thay đổi. Vui lòng tải lại trang.' };
     const accountId = confirmedAccountId;
     const clientType = getDesktopClientType();
+    const clientOs = clientType ? getClientOsHeader(clientType) : '';
     const res = await fetch(finalUrl, {
       credentials: 'include',
       ...options,
@@ -60,6 +83,7 @@ const API = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         ...(clientType ? { 'X-Client-Type': clientType } : {}),
+        ...(clientOs ? { 'X-Client-OS': clientOs } : {}),
         ...(mutation && accountId ? { 'X-Account-ID': accountId } : {}),
         ...options.headers
       }
