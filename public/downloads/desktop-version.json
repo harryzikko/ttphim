@@ -1,7 +1,7 @@
 {
-  "version": "1.0.11",
-  "build": 12,
-  "notes": "• Cập nhật phiên bản v1.0.11 (Build 12) — Sửa lỗi Banner Mở Ứng Dụng tự hiện khi khởi động chậm dù Admin đã tắt\n• Đồng bộ logo Stitch Winter Holiday trên toàn bộ ứng dụng Mobile, TV & Desktop",
+  "version": "1.0.12",
+  "build": 13,
+  "notes": "• Cập nhật phiên bản v1.0.12 (Build 13) — Tối ưu nhận diện nền tảng trên iOS, Android, TV & Desktop\n• Đồng bộ logo Winter Holiday Cinema trên toàn bộ ứng dụng",
   "windows_url": "https://cineviet.live/downloads/CineViet-Desktop-Setup-Windows-x64.exe",
   "macos_url": "https://cineviet.live/downloads/CineViet-Desktop-macOS.dmg",
   "linux_url": "https://cineviet.live/downloads/CineViet-Desktop-Linux-x64.AppImage"

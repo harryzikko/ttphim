@@ -672,7 +672,7 @@
         '    <button class="tv-btn tv-btn-primary" id="tv-logout-btn" data-focusable="true">Đăng xuất tài khoản</button>' +
         '  </div>' +
         '  <div class="tv-profile-card">' +
-        '    <div><div style="font-size:19px;font-weight:800;">CineViet LG webOS TV</div><div style="color:#CBD5E1;font-size:14px;margin-top:4px;">Phiên bản v1.0.11 (Build 12) • Giao diện Winter Holiday Cinema</div></div>' +
+        '    <div><div style="font-size:19px;font-weight:800;">CineViet LG webOS TV</div><div style="color:#CBD5E1;font-size:14px;margin-top:4px;">Phiên bản v1.0.12 (Build 13) • Giao diện Winter Holiday Cinema</div></div>' +
         '    <div style="color:#10B981;font-weight:800;font-size:15px;">● Đã đồng bộ</div>' +
         '  </div>' +
         '  <div id="tv-watchlist-mount"><div class="tv-loading-screen" style="height:200px;"><div class="tv-spinner"></div></div></div>' +
