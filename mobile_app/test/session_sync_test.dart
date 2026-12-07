@@ -84,4 +84,27 @@ void main() {
     expect((await ApiService.restoreSession())?['name'], 'Alice');
     expect(await StorageService.getToken(), 'token-10y');
   });
+
+  test('recovers session across app update when secure storage resets or returns empty', () async {
+    await StorageService.saveSession('app-token-v1', {'id': 'u_keep', 'name': 'Giữ Đăng Nhập'});
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('cineviet_token'), isNull);
+    expect(prefs.getString('cineviet_user'), isNull);
+
+    // Simulate OS upgrade / iOS sideload certificate change wiping Keychain / SecureStorage
+    FlutterSecureStorage.setMockInitialValues({});
+
+    expect(await StorageService.getToken(), 'app-token-v1');
+    final user = await StorageService.getUser();
+    expect(user?['id'], 'u_keep');
+    expect(user?['name'], 'Giữ Đăng Nhập');
+  });
+
+  test('restoreSession preserves session on non-JSON proxy HTML responses', () async {
+    await StorageService.saveSession('token-html', {'id': 'u_html', 'name': 'Khán giả'});
+    BackendService.setClientForTesting(MockClient((_) async => http.Response('<html>Cloudflare</html>', 200)));
+    final user = await ApiService.restoreSession();
+    expect(user?['id'], 'u_html');
+    expect(await StorageService.getToken(), 'token-html');
+  });
 }

@@ -54,7 +54,9 @@ class ApiService {
           nextToken,
           result['data'] as Map<String, dynamic>,
         );
-      } else if (result != null && result['networkError'] != true) {
+      } else if (result != null &&
+          result['networkError'] != true &&
+          result['parseError'] != true) {
         final httpStatus = result['httpStatus'];
         final explicitlyLoggedOut = httpStatus == 401 ||
             (httpStatus == 200 && result['status'] == false && result['data'] == null);

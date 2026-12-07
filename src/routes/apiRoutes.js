@@ -2447,11 +2447,11 @@ router.post('/admin/popunder-ads', async (req, res) => {
 
 const defaultAppUpdate = {
   enabled: true,
-  latest_version: '1.0.12',
-  latest_build: 13,
+  latest_version: '1.0.13',
+  latest_build: 14,
   force_update: false,
-  title: 'Bản Cập Nhật CineViet 1.0.12 (Build 13)',
-  release_notes: '• Cập nhật phiên bản mới v1.0.12 (Build 13) trên Android, iOS, Android TV, LG webOS TV và Desktop Windows/macOS/Linux\n• Tách nhận diện nền tảng Android và iOS (X-Client-OS) cho hệ thống thống kê Admin\n• Đồng bộ bộ cài đặt mới nhất với Chat Cộng Đồng lưu trữ bền vững và giao diện Winter Holiday Cinema',
+  title: 'Bản Cập Nhật CineViet 1.0.13 (Build 14)',
+  release_notes: '• Cập nhật phiên bản mới v1.0.13 (Build 14) trên Android, iOS, Android TV, LG webOS TV và Desktop Windows/macOS/Linux\n• Khắc phục triệt để lỗi mất đăng nhập sau khi cập nhật app trên Android và iOS (đa lớp lưu trữ bền vững + tự khôi phục)\n• Bảo toàn phiên đăng nhập khi gặp lỗi mạng hoặc phản hồi non-JSON từ proxy/CDN',
 
   apk_mobile_url: '/downloads/CineViet-Mobile-release.apk',
 

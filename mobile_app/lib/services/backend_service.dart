@@ -77,6 +77,7 @@ class BackendService {
       return {
         'status': false,
         'httpStatus': response.statusCode,
+        'parseError': true,
         'message': 'Phản hồi từ máy chủ không đúng định dạng JSON',
       };
     } catch (_) {
@@ -84,6 +85,7 @@ class BackendService {
         'status': false,
         'httpStatus': response.statusCode,
         'networkError': response.statusCode >= 500,
+        'parseError': true,
         'message': 'Máy chủ ${uri.host} phản hồi lỗi (HTTP ${response.statusCode})',
       };
     }

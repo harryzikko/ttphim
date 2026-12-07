@@ -1,7 +1,7 @@
 {
-  "version": "1.0.12",
-  "build": 13,
-  "notes": "• Cập nhật phiên bản v1.0.12 (Build 13) — Tối ưu nhận diện nền tảng trên iOS, Android, TV & Desktop\n• Đồng bộ logo Winter Holiday Cinema trên toàn bộ ứng dụng",
+  "version": "1.0.13",
+  "build": 14,
+  "notes": "• Cập nhật phiên bản v1.0.13 (Build 14) — Khắc phục mất đăng nhập sau cập nhật trên Android/iOS\n• Đồng bộ bộ cài mới nhất trên toàn bộ nền tảng Mobile, TV & Desktop",
   "windows_url": "https://cineviet.live/downloads/CineViet-Desktop-Setup-Windows-x64.exe",
   "macos_url": "https://cineviet.live/downloads/CineViet-Desktop-macOS.dmg",
   "linux_url": "https://cineviet.live/downloads/CineViet-Desktop-Linux-x64.AppImage"
