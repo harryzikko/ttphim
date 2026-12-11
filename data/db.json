@@ -5892,246 +5892,6 @@
   ],
   "audit_log": [
     {
-      "id": "a175e383-4e16-41ca-9a31-ac5e62ae9945",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/accounts/telegram_8904",
-      "detail": {
-        "request_id": "93a317ee-b395-4b29-87d2-8a9a1bc96e9f",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-04T14:54:18.974Z"
-    },
-    {
-      "id": "235044d0-c19a-4896-81f8-01b10c7938c7",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/accounts/telegram_8904",
-      "detail": {
-        "request_id": "93a317ee-b395-4b29-87d2-8a9a1bc96e9f",
-        "method": "DELETE",
-        "phase": "started"
-      },
-      "created_at": "2026-12-04T14:54:18.958Z"
-    },
-    {
-      "id": "3a029be5-2f7b-4ee0-82a9-c3949253557e",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/toggle/telegram_8904",
-      "detail": {
-        "request_id": "a6ca2ead-21ec-4fb7-aac6-a57a93785c06",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-04T14:54:18.941Z"
-    },
-    {
-      "id": "bfc03927-86e0-43f4-b191-46bc530a8ef0",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/toggle/telegram_8904",
-      "detail": {
-        "request_id": "a6ca2ead-21ec-4fb7-aac6-a57a93785c06",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-04T14:54:18.924Z"
-    },
-    {
-      "id": "ea4deb91-e240-4be6-a392-70d46bbbedd6",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/accounts",
-      "detail": {
-        "request_id": "2a8ca7ad-af6c-461b-945d-482dd30efddd",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-04T14:54:18.911Z"
-    },
-    {
-      "id": "5b6a87f6-22b4-4072-a77f-4e2ca1abc254",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/accounts",
-      "detail": {
-        "request_id": "2a8ca7ad-af6c-461b-945d-482dd30efddd",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-04T14:54:18.892Z"
-    },
-    {
-      "id": "f6b59cc5-160d-4aa4-b09c-f059b8cdd094",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/seed/auto-batch",
-      "detail": {
-        "request_id": "9581f39a-e592-4627-bbc7-d8aef9d3c1d2",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-04T14:54:18.883Z"
-    },
-    {
-      "id": "c747ffee-abc1-4bb2-b8d8-2cb5c09fd309",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/seed/auto-batch",
-      "detail": {
-        "request_id": "9581f39a-e592-4627-bbc7-d8aef9d3c1d2",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-04T14:54:18.858Z"
-    },
-    {
-      "id": "ea3fe633-b947-4c26-a55e-3206d77545d9",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/seed",
-      "detail": {
-        "request_id": "c3bdbd5c-a67e-465b-ab98-5c2a7671d96c",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-04T14:54:18.842Z"
-    },
-    {
-      "id": "d1122edf-2053-458b-8a89-0ba7a1d07b54",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/seed",
-      "detail": {
-        "request_id": "c3bdbd5c-a67e-465b-ab98-5c2a7671d96c",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-04T14:54:18.807Z"
-    },
-    {
-      "id": "7419a35e-d951-48c3-9121-69141a8d5b8a",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/accounts/telegram_1650",
-      "detail": {
-        "request_id": "a4c418e7-0d33-41f2-a22d-b6c8da1b7480",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-02T18:35:51.723Z"
-    },
-    {
-      "id": "be759365-877f-4019-8036-177261381abd",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/accounts/telegram_1650",
-      "detail": {
-        "request_id": "a4c418e7-0d33-41f2-a22d-b6c8da1b7480",
-        "method": "DELETE",
-        "phase": "started"
-      },
-      "created_at": "2026-12-02T18:35:51.707Z"
-    },
-    {
-      "id": "a54a0517-0970-4df8-a24e-a85fa2d400f4",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/toggle/telegram_1650",
-      "detail": {
-        "request_id": "26b9ebfa-7d02-4e58-b7d0-0392e007c7eb",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-02T18:35:51.700Z"
-    },
-    {
-      "id": "f886392e-56df-4dd7-97c9-512e79d562fd",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/toggle/telegram_1650",
-      "detail": {
-        "request_id": "26b9ebfa-7d02-4e58-b7d0-0392e007c7eb",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-02T18:35:51.684Z"
-    },
-    {
-      "id": "be3766c0-3c2e-4f5a-8c25-5e809e2ca45a",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/accounts",
-      "detail": {
-        "request_id": "b5bebb29-b744-418d-b7e7-32170857ac66",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-02T18:35:51.669Z"
-    },
-    {
-      "id": "4c3c30c0-d040-4d71-88f4-9f459175ef5d",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/accounts",
-      "detail": {
-        "request_id": "b5bebb29-b744-418d-b7e7-32170857ac66",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-02T18:35:51.643Z"
-    },
-    {
-      "id": "80c0c887-6214-4877-b16e-ff0d22246b17",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/seed/auto-batch",
-      "detail": {
-        "request_id": "604e1af3-3ca2-4382-b48d-af85b25a0c20",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-02T18:35:51.634Z"
-    },
-    {
-      "id": "6a9af034-aba6-4524-98bb-243796627dd5",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/seed/auto-batch",
-      "detail": {
-        "request_id": "604e1af3-3ca2-4382-b48d-af85b25a0c20",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-02T18:35:51.606Z"
-    },
-    {
-      "id": "85ca3b59-ded3-4ce9-a108-2e9456da2d2d",
-      "actor_id": "admin_test_1",
-      "action": "admin.result",
-      "target_id": "/api/admin/growth/bot/seed",
-      "detail": {
-        "request_id": "3799ab01-cfd1-4a65-9271-a26a0839bb3c",
-        "status": 200,
-        "phase": "finished"
-      },
-      "created_at": "2026-12-02T18:35:51.588Z"
-    },
-    {
-      "id": "599e44ea-905b-4cc5-afbc-f64e5e1a1f09",
-      "actor_id": "admin_test_1",
-      "action": "admin.request",
-      "target_id": "/api/admin/growth/bot/seed",
-      "detail": {
-        "request_id": "3799ab01-cfd1-4a65-9271-a26a0839bb3c",
-        "method": "POST",
-        "phase": "started"
-      },
-      "created_at": "2026-12-02T18:35:51.549Z"
-    },
-    {
       "id": "0e0cc513-359f-43a3-a73a-148c3063126c",
       "actor_id": "usr_634d0927-63e1-41be-a75a-a14a8c127493",
       "action": "admin.result",
@@ -7951,9 +7711,9 @@
     }
   },
   "popunder_metrics": {
-    "total_clicks": 466,
+    "total_clicks": 465,
     "by_platform": {
-      "desktop": 173,
+      "desktop": 172,
       "mobile": 175,
       "mobile_app": 118
     },
@@ -7962,16 +7722,9 @@
       "2026-11-14": 101,
       "2026-11-15": 119,
       "2026-11-16": 120,
-      "2026-11-17": 106,
-      "2026-12-04": 1
+      "2026-11-17": 106
     },
     "recent_clicks": [
-      {
-        "timestamp": "2026-12-04T15:42:29.850Z",
-        "platform": "desktop",
-        "path": "/tai-ung-dung",
-        "ip": "127.0.***.***"
-      },
       {
         "timestamp": "2026-11-17T18:18:07.025Z",
         "platform": "mobile",
@@ -8325,6 +8078,12 @@
         "platform": "mobile_app",
         "path": "/app-banner-close",
         "ip": "2402:9d80:842:****"
+      },
+      {
+        "timestamp": "2026-11-17T11:02:02.825Z",
+        "platform": "mobile_app",
+        "path": "/app-banner-close",
+        "ip": "77.189.***.***"
       }
     ]
   }
