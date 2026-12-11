@@ -8,6 +8,9 @@ const unsafeSecret = configuredSecret.length < 32 || configuredSecret === 'obsid
 if (IS_PRODUCTION && unsafeSecret) {
   throw new Error('Production requires a private JWT_SECRET of at least 32 characters; default secrets are forbidden.');
 }
+if (!IS_PRODUCTION && unsafeSecret && !process.env.NODE_TEST_CONTEXT && process.env.NODE_ENV !== 'test') {
+  console.warn('[CineViet] WARNING: JWT_SECRET is missing, < 32 chars, or uses the default value. Using an ephemeral random secret — ALL user sessions will be invalidated on every server restart! Set a strong 64+ char JWT_SECRET in .env.');
+}
 if (IS_PRODUCTION && !process.env.DATABASE_URL && (!process.env.DB_PATH || !path.isAbsolute(process.env.DB_PATH))) {
   throw new Error('Production requires an absolute DB_PATH on persistent local storage.');
 }

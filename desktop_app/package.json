@@ -1,6 +1,6 @@
 {
   "name": "cineviet-desktop",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "private": true,
   "description": "CineViet Desktop App built with Tauri v2 (Rust)",
   "scripts": {

@@ -49,10 +49,6 @@ class BackendService {
       };
     }
 
-    if (response.statusCode == 401 && credential != null && await SessionService.getToken() == credential) {
-      await SessionService.clear();
-    }
-
     // Upstream or Cloudflare error handling
     if (response.statusCode >= 500) {
       final bodyText = utf8.decode(response.bodyBytes, allowMalformed: true);
@@ -72,6 +68,12 @@ class BackendService {
       final decoded = json.decode(utf8.decode(response.bodyBytes));
       if (decoded is Map<String, dynamic>) {
         decoded.putIfAbsent('httpStatus', () => response.statusCode);
+        if (response.statusCode == 401 &&
+            decoded['status'] == false &&
+            credential != null &&
+            await SessionService.getToken() == credential) {
+          await SessionService.clear();
+        }
         return decoded;
       }
       return {

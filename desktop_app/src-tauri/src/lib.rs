@@ -460,7 +460,12 @@ fn handle_menu_action(app: &AppHandle, action_id: &str) {
         "open_support_email" => {
             let _ = app.opener().open_url(SUPPORT_MAILTO, None::<&str>);
         }
-        "quit_app" => app.exit(0),
+        "quit_app" => {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.close();
+            }
+            app.exit(0);
+        }
         _ => {}
     }
 }
@@ -576,6 +581,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .inner_size(1360.0, 840.0)
         .min_inner_size(960.0, 600.0)
         .center()
+        .incognito(false)
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(9, 13, 22, 255))
         .initialization_script("window.__CINEVIET_DESKTOP__ = true;");

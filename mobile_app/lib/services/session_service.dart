@@ -24,6 +24,13 @@ class SessionService {
   ];
 
   static final ValueNotifier<int> changes = ValueNotifier(0);
+  static Future<void> _pendingWrite = Future<void>.value();
+
+  static Future<T> _serialized<T>(Future<T> Function() action) {
+    final next = _pendingWrite.then((_) => action());
+    _pendingWrite = next.then((_) {}, onError: (_) {});
+    return next;
+  }
 
   static bool get _isAndroid {
     if (kIsWeb) return false;
@@ -193,13 +200,13 @@ class SessionService {
     } catch (_) {}
   }
 
-  static Future<void> save(String token, Map<String, dynamic> user) async {
-    // Write token last: an interrupted write must not authenticate the wrong user.
-    await _safeSecureDelete('cineviet_token');
-    await _safeSecureDelete('ttphim_token');
+  static Future<void> _saveInternal(String token, Map<String, dynamic> user) async {
+    // Write atomic encrypted vault first, then overwrite secure storage in place
+    // so concurrent readers during startup restore never observe a missing token.
+    await _writeVaultSession(token, user);
     await _safeSecureWrite('cineviet_user', json.encode(user));
     await _safeSecureWrite('cineviet_token', token);
-    await _writeVaultSession(token, user);
+    await _safeSecureDelete('ttphim_token');
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('cineviet_token');
@@ -210,7 +217,12 @@ class SessionService {
     changes.value++;
   }
 
+  static Future<void> save(String token, Map<String, dynamic> user) {
+    return _serialized(() => _saveInternal(token, user));
+  }
+
   static Future<String?> getToken() async {
+    await _pendingWrite;
     final token = await _safeSecureRead('cineviet_token') ?? await _safeSecureRead('ttphim_token');
     if (token != null) {
       // Backfill encrypted sandbox envelope for users upgrading from older builds.
@@ -247,7 +259,7 @@ class SessionService {
       if (legacyToken != null && legacyUser != null) {
         final user = json.decode(legacyUser);
         if (user is Map<String, dynamic>) {
-          await save(legacyToken, user);
+          await _saveInternal(legacyToken, user);
           return legacyToken;
         }
       }
@@ -277,19 +289,21 @@ class SessionService {
     return null;
   }
 
-  static Future<void> clear() async {
-    await _safeSecureDelete('cineviet_token');
-    await _safeSecureDelete('ttphim_token');
-    await _safeSecureDelete('cineviet_user');
-    await _safeSecureDelete('ttphim_user');
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_vaultPrefKey);
-      await prefs.remove('cineviet_token');
-      await prefs.remove('cineviet_user');
-      await prefs.remove('ttphim_token');
-      await prefs.remove('ttphim_user');
-    } catch (_) {}
-    changes.value++;
+  static Future<void> clear() {
+    return _serialized(() async {
+      await _safeSecureDelete('cineviet_token');
+      await _safeSecureDelete('ttphim_token');
+      await _safeSecureDelete('cineviet_user');
+      await _safeSecureDelete('ttphim_user');
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_vaultPrefKey);
+        await prefs.remove('cineviet_token');
+        await prefs.remove('cineviet_user');
+        await prefs.remove('ttphim_token');
+        await prefs.remove('ttphim_user');
+      } catch (_) {}
+      changes.value++;
+    });
   }
 }

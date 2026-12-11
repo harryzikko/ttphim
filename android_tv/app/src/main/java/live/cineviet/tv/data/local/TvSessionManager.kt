@@ -66,7 +66,7 @@ class TvSessionManager(context: Context) {
     }
 
     fun saveAuthToken(token: String) {
-        prefs.edit().putString(KEY_AUTH_TOKEN, token).apply()
+        prefs.edit().putString(KEY_AUTH_TOKEN, token).commit()
     }
 
     fun getAuthToken(): String? {
@@ -75,7 +75,15 @@ class TvSessionManager(context: Context) {
 
     fun saveUser(user: UserDto) {
         val json = gson.toJson(user)
-        prefs.edit().putString(KEY_USER_DATA, json).apply()
+        prefs.edit().putString(KEY_USER_DATA, json).commit()
+    }
+
+    fun saveSession(token: String, user: UserDto?) {
+        val editor = prefs.edit().putString(KEY_AUTH_TOKEN, token)
+        if (user != null) {
+            editor.putString(KEY_USER_DATA, gson.toJson(user))
+        }
+        editor.commit()
     }
 
     fun getUser(): UserDto? {
@@ -92,6 +100,9 @@ class TvSessionManager(context: Context) {
     }
 
     fun logout() {
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .remove(KEY_AUTH_TOKEN)
+            .remove(KEY_USER_DATA)
+            .commit()
     }
 }

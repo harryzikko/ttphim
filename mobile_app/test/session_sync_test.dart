@@ -107,4 +107,12 @@ void main() {
     expect(user?['id'], 'u_html');
     expect(await StorageService.getToken(), 'token-html');
   });
+
+  test('non-JSON 401 proxy response does not clear saved session', () async {
+    await StorageService.saveSession('token-401-html', {'id': 'u_proxy', 'name': 'Khán giả'});
+    BackendService.setClientForTesting(MockClient((_) async => http.Response('<html>401 Unauthorized</html>', 401)));
+    final user = await ApiService.restoreSession();
+    expect(user?['id'], 'u_proxy');
+    expect(await StorageService.getToken(), 'token-401-html');
+  });
 }

@@ -32,8 +32,7 @@ class TvAuthRepository(private val sessionManager: TvSessionManager) {
             if (response.isSuccessful && response.body() != null) {
                 val body = response.body()!!
                 if (body.status == "approved" && !body.token.isNullOrBlank()) {
-                    sessionManager.saveAuthToken(body.token)
-                    body.user?.let { sessionManager.saveUser(it) }
+                    sessionManager.saveSession(body.token, body.user)
                 }
                 Result.success(body)
             } else {

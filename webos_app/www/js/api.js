@@ -24,8 +24,46 @@
     } catch (_) {}
   }
 
+  var COOKIE_MAX_AGE_SEC = 400 * 24 * 60 * 60;
+
+  function readTokenCookie() {
+    try {
+      var raw = String((global.document && global.document.cookie) || '');
+      if (!raw) return '';
+      var parts = raw.split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var pair = parts[i].trim();
+        if (pair.indexOf(STORAGE_TOKEN + '=') === 0) {
+          return decodeURIComponent(pair.slice(STORAGE_TOKEN.length + 1));
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function writeTokenCookie(token) {
+    try {
+      if (!global.document) return;
+      var secure = (global.location && global.location.protocol === 'https:') ? '; Secure' : '';
+      if (token) {
+        global.document.cookie = STORAGE_TOKEN + '=' + encodeURIComponent(token) +
+          '; Max-Age=' + COOKIE_MAX_AGE_SEC + '; Path=/; SameSite=Lax' + secure;
+      } else {
+        global.document.cookie = STORAGE_TOKEN + '=; Max-Age=0; Path=/; SameSite=Lax' + secure;
+      }
+    } catch (_) {}
+  }
+
   ApiClient.getToken = function () {
-    try { return global.localStorage.getItem(STORAGE_TOKEN) || ''; } catch (_) { return ''; }
+    var token = '';
+    try { token = global.localStorage.getItem(STORAGE_TOKEN) || ''; } catch (_) { token = ''; }
+    if (token) return token;
+    var fromCookie = readTokenCookie();
+    if (fromCookie) {
+      try { global.localStorage.setItem(STORAGE_TOKEN, fromCookie); } catch (_) {}
+      return fromCookie;
+    }
+    return '';
   };
 
   ApiClient.getUser = function () {
@@ -37,9 +75,10 @@
   };
 
   ApiClient.saveSession = function (token, user) {
-    try {
-      if (token) global.localStorage.setItem(STORAGE_TOKEN, token);
-    } catch (_) {}
+    if (token) {
+      try { global.localStorage.setItem(STORAGE_TOKEN, token); } catch (_) {}
+      writeTokenCookie(token);
+    }
     if (user) writeJsonStorage(STORAGE_USER, user);
   };
 
@@ -48,6 +87,7 @@
       global.localStorage.removeItem(STORAGE_TOKEN);
       global.localStorage.removeItem(STORAGE_USER);
     } catch (_) {}
+    writeTokenCookie('');
   };
 
   ApiClient.getCachedHome = function () {
